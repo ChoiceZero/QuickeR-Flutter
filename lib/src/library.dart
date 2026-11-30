@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import 'background.dart';
+import 'backgrounds.dart';
 import 'qr_content.dart';
 import 'qr_image.dart';
 import 'storage.dart';
@@ -141,9 +142,12 @@ QrFileInfo _safeInspect(Uint8List bytes) {
 }
 
 class Library extends ChangeNotifier {
-  Library(this.paths, {this.svgRasterizer});
+  Library(this.paths, {this.svgRasterizer}) : backgrounds = Backgrounds(paths);
 
   final AppPaths paths;
+
+  /// The background picture of each QR's details.
+  final Backgrounds backgrounds;
   SvgRasterizer? svgRasterizer;
 
   List<QrEntry> _entries = [];
@@ -228,6 +232,9 @@ class Library extends ChangeNotifier {
           _entryOf(path, pinned, st, _cache[_key(path)]!.info),
     ];
     _sort();
+    backgrounds
+      ..load()
+      ..keepOnly(_entries.map((e) => e.id));
     loaded = true;
     notifyListeners();
   }
@@ -366,11 +373,13 @@ class Library extends ChangeNotifier {
 
   void rename(QrEntry e, String name) {
     final oldKey = _key(e.path);
+    final oldId = e.id;
     final newPath = p.join(p.dirname(e.path), '$name${e.ext}');
     File(e.path).renameSync(newPath);
     e
       ..id = name
       ..path = newPath;
+    backgrounds.renamed(oldId, name);
     _cache.remove(oldKey);
     _remember(e);
     notifyListeners();
@@ -382,6 +391,7 @@ class Library extends ChangeNotifier {
     _entries.remove(e);
     _cache.remove(_key(e.path));
     _saveCache();
+    backgrounds.set(e.id, null);
     notifyListeners();
   }
 
@@ -394,6 +404,7 @@ class Library extends ChangeNotifier {
     _entries = [];
     _cache = {};
     _saveCache();
+    backgrounds.keepOnly(const []);
     notifyListeners();
   }
 

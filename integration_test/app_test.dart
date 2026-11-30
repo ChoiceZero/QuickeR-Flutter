@@ -13,6 +13,7 @@ import 'package:image/image.dart' as img;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:quicker/src/app_state.dart';
 import 'package:quicker/src/crash_log.dart';
 import 'package:quicker/src/i18n.dart';
@@ -130,6 +131,70 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Results: 2'), findsOneWidget);
     await shot(tester, '4_search');
+  });
+
+  testWidgets('a background picture covers the details sheet', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('quicker_it_bg');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final paths = AppPaths(dir.path)..ensure();
+    Settings(paths.settingsPath).set('First_run', false);
+    Settings(paths.settingsPath).set('Check_updates', false);
+    final qr = renderQr(
+      QrRenderRequest(
+        data: 'https://quicker.example/bg',
+        level: errorCorrectionLevels['M (15%)']!,
+        fill: 0xFF000000,
+        back: 0xFFFFFFFF,
+      ),
+    ).png;
+    File('${paths.qrDir}/Poster.png').writeAsBytesSync(qr);
+    // A picture to use as the background: a diagonal gradient.
+    final picture = img.Image(width: 600, height: 900);
+    for (final px in picture) {
+      final t = (px.x + px.y) / (600 + 900);
+      px
+        ..r = (255 * (1 - t)).round()
+        ..g = (120 + 100 * t).round()
+        ..b = (255 * t).round();
+    }
+    final source = File('${dir.path}/sunset.png')
+      ..writeAsBytesSync(img.encodePng(picture));
+    final broken = File('${paths.resourcesDir}/broken.png')
+      ..writeAsStringSync('not a picture');
+
+    I18n.load(await rootBundle.loadString('assets/translations.json'));
+    final state = AppState(paths, CrashLog(paths.logDir, 'it'));
+    await state.library.load();
+    final name = state.library.backgrounds.addResource(source.path);
+    tester.view.physicalSize = const Size(450, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(QuickerApp(state: state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('tile-Poster')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('set-background')));
+    await tester.pumpAndSettle();
+    await waitFor(tester, find.byKey(ValueKey('background-$name')));
+    await shot(tester, '5_background_picker');
+    await tester.tap(find.byKey(ValueKey('background-$name')));
+    await tester.pumpAndSettle();
+    final background = find.byKey(const ValueKey('details-background'));
+    await waitFor(tester, background);
+    expect(
+      tester.getRect(background),
+      tester.getRect(find.byType(BottomSheet)),
+      reason: 'the picture covers the whole sheet',
+    );
+    expect(File('${paths.resourcesDir}/$name').existsSync(), isTrue);
+    await shot(tester, '6_background');
+
+    // A picture that can't load is reported.
+    state.library.backgrounds.set('Poster', p.basename(broken.path));
+    await waitFor(tester, find.byKey(const ValueKey('background-error')));
+    expect(background, findsNothing);
+    await shot(tester, '7_background_error');
   });
 }
 
