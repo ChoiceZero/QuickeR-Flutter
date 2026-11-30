@@ -220,7 +220,11 @@ class _HomeViewState extends State<HomeView> {
     }
     try {
       final entry = await lib.importImage(path);
-      if (entry == null || !mounted) return;
+      if (!mounted) return;
+      if (entry == null) {
+        await showError(context, tr('No QR code was found in this image.'));
+        return;
+      }
       showSnack(context, tr('QR code imported successfully.'));
     } catch (ex) {
       if (!mounted) return;
@@ -406,33 +410,37 @@ class _HomeViewState extends State<HomeView> {
         borderRadius: BorderRadius.circular(25),
       ),
       clipBehavior: Clip.antiAlias,
-      child: showing
-          ? DetailsView(
-              key: ValueKey(selected),
-              entry: selected,
-              onDeleted: () => setState(() {
-                _selected = null;
-                _paneCleared = true;
-              }),
-            )
-          : Center(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Text(
-                  _paneCleared
-                      ? tr('Click on an item to view details!')
-                      : tr(
-                          "No QR codes yet! Tap the '+' button to create your first one.",
-                        ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: fontBold,
-                    fontSize: 16,
-                    color: Colors.grey.shade500,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        switchInCurve: Curves.easeOutCubic,
+        child: showing
+            ? DetailsView(
+                key: ValueKey(selected),
+                entry: selected,
+                onDeleted: () => setState(() {
+                  _selected = null;
+                  _paneCleared = true;
+                }),
+              )
+            : Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    _paneCleared
+                        ? tr('Click on an item to view details!')
+                        : tr(
+                            "No QR codes yet! Tap the '+' button to create your first one.",
+                          ),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: fontBold,
+                      fontSize: 16,
+                      color: Colors.grey.shade500,
+                    ),
                   ),
                 ),
               ),
-            ),
+      ),
     );
   }
 

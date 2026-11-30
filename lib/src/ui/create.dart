@@ -393,6 +393,7 @@ class CreateSheet extends StatelessWidget {
                           gaplessPlayback: true,
                           filterQuality: FilterQuality.none,
                           fit: BoxFit.contain,
+                          frameBuilder: fadeInFrame,
                         ),
                       ),
               ),

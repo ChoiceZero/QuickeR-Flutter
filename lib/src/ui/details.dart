@@ -757,6 +757,7 @@ class _DetailsBody extends StatelessWidget {
                       fit: BoxFit.contain,
                       filterQuality: FilterQuality.medium,
                       cacheWidth: (imageSize * dpr).round().clamp(1, 4096),
+                      frameBuilder: fadeInFrame,
                       errorBuilder: (_, _, _) =>
                           const Icon(Icons.broken_image_rounded),
                     ),
