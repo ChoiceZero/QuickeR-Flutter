@@ -1,0 +1,104 @@
+name: PR
+
+# Runs on every pull request: fast checks, the unit and widget tests on every
+# desktop OS, a build of every platform (the same jobs the release workflows
+# use), an integration test on a real Linux window and a launch of the
+# packaged Linux app.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: 3.44.7
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Translations cover every UI string
+        run: dart run tool/check_translations.dart
+      - name: Analyze
+        run: flutter analyze
+
+  tests:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Run tests
+        run: flutter test
+
+  integration-test-linux:
+    name: Integration test (Linux window)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Linux build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtk-3-dev clang cmake pkg-config xvfb libegl1 libgles2 libgl1-mesa-dri
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Drive the app
+        run: xvfb-run -a flutter test integration_test -d linux
+
+  build:
+    name: Build
+    uses: ./.github/workflows/build.yml
+    with:
+      sha: ${{ github.sha }}
+      release: false
+    secrets: inherit
+
+  smoke-test-linux:
+    name: Launch packaged Linux app
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Linux build
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-build
+          path: dl
+      - name: Unpack build
+        run: |
+          mkdir -p build/linux
+          unzip -q dl/QuickeR-linux.zip -d build/linux
+      - name: Install runtime deps
+        run: |
+          sudo apt-get update
+          # Flutter needs EGL/GLES; Mesa renders them in software under Xvfb.
+          sudo apt-get install -y xvfb libgtk-3-0t64 libegl1 libgles2 libgl1-mesa-dri
+      - name: Launch the app and check it starts cleanly
+        run: xvfb-run -a scripts/smoke-test-linux.sh build/linux

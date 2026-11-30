@@ -1,0 +1,153 @@
+// Drives the real app on a real engine (desktop window or device): create a
+// QR, open it, pin it, search for it, export the library and import it back.
+//
+//   flutter test integration_test -d linux     (or windows / macos / an Android device)
+//
+// Set SHOT_DIR to also save screenshots of each step.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
+import 'package:flutter/rendering.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:quicker/src/app_state.dart';
+import 'package:quicker/src/crash_log.dart';
+import 'package:quicker/src/i18n.dart';
+import 'package:quicker/src/qr_image.dart';
+import 'package:quicker/src/storage.dart';
+import 'package:quicker/src/ui/app.dart';
+import 'package:quicker/src/ui/home.dart';
+
+Future<void> shot(WidgetTester tester, String name) async {
+  final dir = Platform.environment['SHOT_DIR'];
+  if (dir == null) return;
+  await tester.pumpAndSettle();
+  final view = tester.binding.renderViews.first;
+  final layer = view.debugLayer! as OffsetLayer;
+  final size = view.size;
+  final image = await layer.toImage(Offset.zero & size, pixelRatio: 1);
+  final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  File('$dir/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+}
+
+/// Waits on the real clock until [finder] shows up.
+Future<void> waitFor(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 100 && finder.evaluate().isEmpty; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  expect(finder, findsWidgets);
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('create, open, pin, search, export and import', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('quicker_it');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final paths = AppPaths(dir.path)..ensure();
+    Settings(paths.settingsPath).set('First_run', false);
+    Settings(paths.settingsPath).set('Check_updates', false);
+    Settings(paths.settingsPath).set('Theme_color', '#ff43a047');
+
+    I18n.load(await rootBundle.loadString('assets/translations.json'));
+    final state = AppState(paths, CrashLog(paths.logDir, 'it'));
+    state.library.svgRasterizer = rasterizeSvg;
+    await state.library.load();
+    await tester.pumpWidget(QuickerApp(state: state));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('empty-tip')), findsOneWidget);
+
+    // Create a QR.
+    await tester.tap(find.byKey(const ValueKey('create-fab')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('content-input')),
+      'https://quicker.example/it',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('tag-input')),
+      'Integration',
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    await shot(tester, '1_create');
+    await tester.ensureVisible(find.byKey(const ValueKey('save-qr')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('save-qr')));
+    await waitFor(tester, find.byKey(const ValueKey('tile-Integration')));
+    await tester.pumpAndSettle();
+    final saved = File('${paths.qrDir}/Integration.png');
+    expect(saved.existsSync(), isTrue);
+    expect(
+      decodeQrImage(decodeImageOrThrow(saved)),
+      'https://quicker.example/it',
+    );
+    await shot(tester, '2_library');
+
+    // Open it: the image must actually decode and paint.
+    await tester.tap(find.byKey(const ValueKey('tile-Integration')));
+    await tester.pumpAndSettle();
+    bool painted() => find
+        .byType(RawImage)
+        .evaluate()
+        .any(
+          (e) =>
+              (e.widget as RawImage).image != null &&
+              (e.widget as RawImage).width != 20,
+        );
+    for (var i = 0; i < 50 && !painted(); i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(painted(), isTrue, reason: 'the QR image is decoded and painted');
+    expect(find.text('https://quicker.example/it'), findsWidgets);
+    await shot(tester, '3_details');
+
+    // Pin it.
+    await tester.tap(find.byKey(const ValueKey('pin-qr')).first);
+    await tester.pumpAndSettle();
+    expect(File('${paths.pinnedDir}/Integration.png').existsSync(), isTrue);
+    if (Navigator.of(tester.element(find.byType(HomeView))).canPop()) {
+      Navigator.of(tester.element(find.byType(HomeView))).pop();
+      await tester.pumpAndSettle();
+    }
+
+    // Export the library and import it back: the copy gets a suffix.
+    final zip = await state.library.exportZip(dir.path);
+    final skipped = await state.library.importZip(zip);
+    expect(skipped, isEmpty);
+    await tester.pumpAndSettle();
+    expect(File('${paths.pinnedDir}/Integration_1.png').existsSync(), isTrue);
+
+    // Search.
+    await tester.tap(find.byKey(const ValueKey('search-fab')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('search-input')),
+      'quicker.example',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Results: 2'), findsOneWidget);
+    await shot(tester, '4_search');
+  });
+}
+
+img.Image decodeImageOrThrow(File f) {
+  final bytes = f.readAsBytesSync();
+  // Read the pixels only: drop QuickeR's text chunk.
+  final stripped = <int>[...bytes.sublist(0, 8)];
+  var pos = 8;
+  while (pos + 8 <= bytes.length) {
+    final len =
+        (bytes[pos] << 24) |
+        (bytes[pos + 1] << 16) |
+        (bytes[pos + 2] << 8) |
+        bytes[pos + 3];
+    final type = String.fromCharCodes(bytes.sublist(pos + 4, pos + 8));
+    final end = pos + 12 + len;
+    if (type != 'tEXt') stripped.addAll(bytes.sublist(pos, end));
+    pos = end;
+  }
+  return img.decodePng(Uint8List.fromList(stripped))!;
+}
