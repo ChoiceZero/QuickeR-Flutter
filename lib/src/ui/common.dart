@@ -564,3 +564,20 @@ class _ProgressDialogView extends StatelessWidget {
     );
   }
 }
+
+/// Image.frameBuilder that fades an image in once its first frame is ready.
+/// Synchronously available images (already decoded) show at once.
+Widget fadeInFrame(
+  BuildContext context,
+  Widget child,
+  int? frame,
+  bool wasSynchronouslyLoaded,
+) {
+  if (wasSynchronouslyLoaded) return child;
+  return AnimatedOpacity(
+    opacity: frame == null ? 0 : 1,
+    duration: const Duration(milliseconds: 250),
+    curve: Curves.easeOut,
+    child: child,
+  );
+}

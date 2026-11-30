@@ -2265,6 +2265,14 @@
       "de": "Verwendungszweck",
       "pt": "Referência",
       "it": "Causale"
+    },
+    "No QR code was found in this image.": {
+      "es": "No se ha encontrado ningún código QR en esta imagen.",
+      "eu": "Ez da QR koderik aurkitu irudi honetan.",
+      "fr": "Aucun code QR n'a été trouvé dans cette image.",
+      "de": "In diesem Bild wurde kein QR-Code gefunden.",
+      "pt": "Nenhum código QR foi encontrado nesta imagem.",
+      "it": "Nessun codice QR trovato in questa immagine."
     }
   }
 }
