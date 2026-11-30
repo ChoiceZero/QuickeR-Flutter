@@ -188,6 +188,7 @@ class _BackgroundPickerState extends State<_BackgroundPicker> {
       }
       return;
     }
+    if (!mounted) return;
     try {
       _use(_bg.addResource(path));
     } catch (ex) {
