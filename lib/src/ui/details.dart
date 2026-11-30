@@ -14,6 +14,7 @@ import '../library.dart';
 import '../qr_content.dart';
 import '../qr_image.dart';
 import '../storage.dart';
+import 'backgrounds.dart';
 import 'common.dart';
 import 'detail_rows.dart';
 import 'export.dart';
@@ -24,8 +25,11 @@ Future<void> openDetailsSheet(BuildContext context, QrEntry entry) {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    showDragHandle: true,
+    // The details draw their own handle, so a background picture can cover
+    // the whole sheet.
+    showDragHandle: false,
     enableDrag: true,
+    clipBehavior: Clip.antiAlias,
     builder: (ctx) => SizedBox(
       height: MediaQuery.sizeOf(ctx).height,
       child: DetailsView(entry: entry, inSheet: true),
@@ -47,17 +51,21 @@ class DetailsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
+    final lib = AppScope.of(context).library;
     return ListenableBuilder(
-      listenable: state.library,
+      listenable: Listenable.merge([lib, lib.backgrounds]),
       builder: (context, _) {
-        if (!state.library.entries.contains(entry)) {
+        if (!lib.entries.contains(entry)) {
           return const SizedBox.shrink();
         }
-        return _DetailsBody(
-          entry: entry,
-          inSheet: inSheet,
-          onDeleted: onDeleted,
+        return DetailsBackground(
+          path: lib.backgrounds.pathOf(entry.id),
+          builder: (context, error) => _DetailsBody(
+            entry: entry,
+            inSheet: inSheet,
+            onDeleted: onDeleted,
+            backgroundError: error,
+          ),
         );
       },
     );
@@ -69,11 +77,15 @@ class _DetailsBody extends StatelessWidget {
     required this.entry,
     required this.inSheet,
     this.onDeleted,
+    this.backgroundError,
   });
 
   final QrEntry entry;
   final bool inSheet;
   final VoidCallback? onDeleted;
+
+  /// Why the background picture couldn't be shown, if it couldn't.
+  final String? backgroundError;
 
   Library _lib(BuildContext context) => AppScope.read(context).library;
 
@@ -701,8 +713,8 @@ class _DetailsBody extends StatelessWidget {
     final imageSize = (box - 40).clamp(0.0, 290.0);
     final dpr = MediaQuery.devicePixelRatioOf(context);
     final isSvg = entry.ext.toLowerCase() == '.svg';
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 20),
+    final details = SingleChildScrollView(
+      padding: EdgeInsets.only(top: inSheet ? 0 : 20),
       child: Column(
         spacing: 10,
         children: [
@@ -710,20 +722,24 @@ class _DetailsBody extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               children: [
-                const SizedBox(width: 15),
+                FilledIcon(
+                  key: const ValueKey('set-background'),
+                  icon: Icons.wallpaper_rounded,
+                  iconSize: 15,
+                  padding: const EdgeInsets.all(5),
+                  tooltip: tr('Background image'),
+                  onPressed: () => showBackgroundPicker(context, entry.id),
+                ),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 25),
-                    child: Text(
-                      entry.id,
-                      key: const ValueKey('details-title'),
-                      textAlign: TextAlign.center,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        fontFamily: fontRegular,
-                      ),
+                  child: Text(
+                    entry.id,
+                    key: const ValueKey('details-title'),
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: fontRegular,
                     ),
                   ),
                 ),
@@ -737,6 +753,22 @@ class _DetailsBody extends StatelessWidget {
               ],
             ),
           ),
+          if (backgroundError != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: InfoBanner(
+                  tr("The background image couldn't be loaded: {e}", {
+                    'e': backgroundError,
+                  }),
+                  key: const ValueKey('background-error'),
+                  icon: Icons.error_outline_outlined,
+                  background: Colors.red.shade500,
+                  foreground: Colors.white,
+                ),
+              ),
+            ),
           Container(
             width: box,
             height: box,
@@ -895,6 +927,26 @@ class _DetailsBody extends StatelessWidget {
           const SizedBox(height: 50),
         ],
       ),
+    );
+    if (!inSheet) return details;
+    return Column(
+      children: [
+        // Same size and color as the sheet's own drag handle.
+        SizedBox(
+          height: 48,
+          child: Center(
+            child: Container(
+              width: 32,
+              height: 4,
+              decoration: BoxDecoration(
+                color: cs.onSurfaceVariant,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+        ),
+        Expanded(child: details),
+      ],
     );
   }
 }

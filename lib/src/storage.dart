@@ -33,7 +33,9 @@ class AppPaths {
       pinnedDir = p.join(dataDir, 'pinned_qr_codes'),
       settingsPath = p.join(dataDir, 'settings.json'),
       logDir = p.join(dataDir, 'logs'),
-      indexPath = p.join(dataDir, 'library_index.json');
+      indexPath = p.join(dataDir, 'library_index.json'),
+      resourcesDir = p.join(dataDir, 'resources'),
+      backgroundsPath = p.join(dataDir, 'backgrounds.json');
 
   final String dataDir;
   final String qrDir;
@@ -44,6 +46,12 @@ class AppPaths {
   /// Cache of decoded QR contents, so the library opens without decoding
   /// every image again.
   final String indexPath;
+
+  /// Pictures the user added as backgrounds for the QR details.
+  final String resourcesDir;
+
+  /// Which QR uses which picture in [resourcesDir] as its background.
+  final String backgroundsPath;
 
   static Future<AppPaths> resolve() async {
     final env = Platform.environment;
@@ -78,6 +86,7 @@ class AppPaths {
   void ensure() {
     Directory(qrDir).createSync(recursive: true);
     Directory(pinnedDir).createSync(recursive: true);
+    Directory(resourcesDir).createSync(recursive: true);
     if (!File(settingsPath).existsSync()) {
       File(settingsPath).writeAsStringSync(jsonEncode(defaultSettings));
     }

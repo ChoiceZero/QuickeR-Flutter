@@ -2273,6 +2273,94 @@
       "de": "In diesem Bild wurde kein QR-Code gefunden.",
       "pt": "Nenhum código QR foi encontrado nesta imagem.",
       "it": "Nessun codice QR trovato in questa immagine."
+    },
+    "Background image": {
+      "es": "Imagen de fondo",
+      "eu": "Atzeko planoko irudia",
+      "fr": "Image d'arrière-plan",
+      "de": "Hintergrundbild",
+      "pt": "Imagem de fundo",
+      "it": "Immagine di sfondo"
+    },
+    "Background image not found: {path}": {
+      "es": "No se ha encontrado la imagen de fondo: {path}",
+      "eu": "Ez da atzeko planoko irudia aurkitu: {path}",
+      "fr": "Image d'arrière-plan introuvable : {path}",
+      "de": "Hintergrundbild nicht gefunden: {path}",
+      "pt": "Imagem de fundo não encontrada: {path}",
+      "it": "Immagine di sfondo non trovata: {path}"
+    },
+    "The background image couldn't be loaded: {e}": {
+      "es": "No se ha podido cargar la imagen de fondo: {e}",
+      "eu": "Ezin izan da atzeko planoko irudia kargatu: {e}",
+      "fr": "Impossible de charger l'image d'arrière-plan : {e}",
+      "de": "Das Hintergrundbild konnte nicht geladen werden: {e}",
+      "pt": "Não foi possível carregar a imagem de fundo: {e}",
+      "it": "Impossibile caricare l'immagine di sfondo: {e}"
+    },
+    "This image can't be loaded": {
+      "es": "Esta imagen no se puede cargar",
+      "eu": "Irudi hau ezin da kargatu",
+      "fr": "Impossible de charger cette image",
+      "de": "Dieses Bild kann nicht geladen werden",
+      "pt": "Esta imagem não pode ser carregada",
+      "it": "Impossibile caricare questa immagine"
+    },
+    "No images yet. Add one from your files.": {
+      "es": "Aún no hay imágenes. Añade una desde tus archivos.",
+      "eu": "Oraindik ez dago irudirik. Gehitu bat zure fitxategietatik.",
+      "fr": "Aucune image pour l'instant. Ajoutez-en une depuis vos fichiers.",
+      "de": "Noch keine Bilder. Füge eines aus deinen Dateien hinzu.",
+      "pt": "Ainda não há imagens. Adicione uma dos seus arquivos.",
+      "it": "Ancora nessuna immagine. Aggiungine una dai tuoi file."
+    },
+    "No images match your search.": {
+      "es": "Ninguna imagen coincide con tu búsqueda.",
+      "eu": "Ez dago zure bilaketarekin bat datorren irudirik.",
+      "fr": "Aucune image ne correspond à votre recherche.",
+      "de": "Keine Bilder entsprechen deiner Suche.",
+      "pt": "Nenhuma imagem corresponde à sua pesquisa.",
+      "it": "Nessuna immagine corrisponde alla tua ricerca."
+    },
+    "Search images": {
+      "es": "Buscar imágenes",
+      "eu": "Bilatu irudiak",
+      "fr": "Rechercher des images",
+      "de": "Bilder suchen",
+      "pt": "Pesquisar imagens",
+      "it": "Cerca immagini"
+    },
+    "Show as rows": {
+      "es": "Mostrar en filas",
+      "eu": "Erakutsi errenkadetan",
+      "fr": "Afficher en lignes",
+      "de": "Als Zeilen anzeigen",
+      "pt": "Mostrar em linhas",
+      "it": "Mostra in righe"
+    },
+    "Show as grid": {
+      "es": "Mostrar en cuadrícula",
+      "eu": "Erakutsi saretan",
+      "fr": "Afficher en grille",
+      "de": "Als Raster anzeigen",
+      "pt": "Mostrar em grade",
+      "it": "Mostra in griglia"
+    },
+    "Remove background": {
+      "es": "Quitar fondo",
+      "eu": "Kendu atzeko planoa",
+      "fr": "Retirer l'arrière-plan",
+      "de": "Hintergrund entfernen",
+      "pt": "Remover fundo",
+      "it": "Rimuovi sfondo"
+    },
+    "Add image": {
+      "es": "Añadir imagen",
+      "eu": "Gehitu irudia",
+      "fr": "Ajouter une image",
+      "de": "Bild hinzufügen",
+      "pt": "Adicionar imagem",
+      "it": "Aggiungi immagine"
     }
   }
 }
