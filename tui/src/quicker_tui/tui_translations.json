@@ -1,0 +1,85 @@
+{
+  "_comment": "Strings only the terminal app uses, in the same shape as assets/translations.json (which holds everything shared with the Flutter app). English is the key and the fallback.",
+  "strings": {
+    "Pin": {
+      "es": "Fijar",
+      "eu": "Ainguratu",
+      "fr": "Épingler",
+      "de": "Anheften",
+      "pt": "Fixar",
+      "it": "Fissa"
+    },
+    "Unpin": {
+      "es": "Desfijar",
+      "eu": "Askatu",
+      "fr": "Désépingler",
+      "de": "Lösen",
+      "pt": "Desafixar",
+      "it": "Sblocca"
+    },
+    "Newest": {
+      "es": "Más recientes",
+      "eu": "Berrienak",
+      "fr": "Plus récents",
+      "de": "Neueste",
+      "pt": "Mais recentes",
+      "it": "Più recenti"
+    },
+    "Oldest": {
+      "es": "Más antiguos",
+      "eu": "Zaharrenak",
+      "fr": "Plus anciens",
+      "de": "Älteste",
+      "pt": "Mais antigos",
+      "it": "Più vecchi"
+    },
+    "Camera scanning isn't available in the terminal.": {
+      "es": "El escaneo con la cámara no está disponible en la terminal.",
+      "eu": "Kamerarekin eskaneatzea ez dago erabilgarri terminalean.",
+      "fr": "Le scan avec la caméra n'est pas disponible dans le terminal.",
+      "de": "Das Scannen mit der Kamera ist im Terminal nicht verfügbar.",
+      "pt": "A leitura com a câmara não está disponível no terminal.",
+      "it": "La scansione con la fotocamera non è disponibile nel terminale."
+    },
+    "No accounts, limits, ads, purchases or tracking.": {
+      "es": "Sin cuentas, límites, anuncios, compras ni rastreo.",
+      "eu": "Konturik, mugarik, iragarkirik, erosketarik edo jarraipenik gabe.",
+      "fr": "Sans comptes, limites, publicités, achats ni pistage.",
+      "de": "Ohne Konten, Limits, Werbung, Käufe oder Tracking.",
+      "pt": "Sem contas, limites, anúncios, compras nem rastreio.",
+      "it": "Senza account, limiti, pubblicità, acquisti o tracciamento."
+    },
+    "1. Press 'c' (or the Create QR code button).\n2. Pick the QR type and fill in the required data.\n3. Optionally name it and open 'Customization' for the error correction level, colors and a logo.\n4. Press Ctrl+S to save it.": {
+      "es": "1. Pulsa 'c' (o el botón Crear código QR).\n2. Elige el tipo de QR y rellena los datos necesarios.\n3. Si quieres, ponle nombre y abre 'Personalización' para el nivel de corrección de errores, los colores y un logo.\n4. Pulsa Ctrl+S para guardarlo.",
+      "eu": "1. Sakatu 'c' (edo QR kodea sortu botoia).\n2. Aukeratu QR mota eta bete beharrezko datuak.\n3. Nahi baduzu, jarri izena eta ireki 'Pertsonalizazioa' akatsen zuzenketa mailarako, koloreetarako eta logo baterako.\n4. Sakatu Ctrl+S gordetzeko.",
+      "fr": "1. Appuyez sur 'c' (ou sur le bouton Créer un code QR).\n2. Choisissez le type de QR et remplissez les données requises.\n3. Si vous le souhaitez, nommez-le et ouvrez 'Personnalisation' pour le niveau de correction d'erreurs, les couleurs et un logo.\n4. Appuyez sur Ctrl+S pour l'enregistrer.",
+      "de": "1. Drücke 'c' (oder die Schaltfläche QR-Code erstellen).\n2. Wähle den QR-Typ und fülle die nötigen Daten aus.\n3. Gib ihm bei Bedarf einen Namen und öffne 'Anpassung' für Fehlerkorrektur, Farben und ein Logo.\n4. Drücke Strg+S zum Speichern.",
+      "pt": "1. Prima 'c' (ou o botão Criar código QR).\n2. Escolha o tipo de QR e preencha os dados necessários.\n3. Se quiser, dê-lhe um nome e abra 'Personalização' para o nível de correção de erros, as cores e um logótipo.\n4. Prima Ctrl+S para o guardar.",
+      "it": "1. Premi 'c' (o il pulsante Crea codice QR).\n2. Scegli il tipo di QR e compila i dati richiesti.\n3. Se vuoi, dagli un nome e apri 'Personalizzazione' per il livello di correzione degli errori, i colori e un logo.\n4. Premi Ctrl+S per salvarlo."
+    },
+    "Order: QRs are ordered from newest to oldest; press 'o' to reverse the order.\nFilter: choose All, Pinned or Unpinned next to the search box ('/').\n\nSelect a code to see it and its details. Actions: Enter on a field edits it, 'p' pins, 'r' renames, 'x' exports (folder, Pictures or .STL), 'y' copies the content, 'g' opens it and Delete removes it.": {
+      "es": "Orden: los QR se ordenan del más nuevo al más antiguo; pulsa 'o' para invertir el orden.\nFiltro: elige Todos, Fijados o No fijados junto al buscador ('/').\n\nSelecciona un código para verlo con sus detalles. Acciones: Intro sobre un campo lo edita, 'p' fija, 'r' renombra, 'x' exporta (carpeta, Imágenes o .STL), 'y' copia el contenido, 'g' lo abre y Supr lo elimina.",
+      "eu": "Ordena: QRak berrienetik zaharrenera ordenatzen dira; sakatu 'o' ordena alderantzikatzeko.\nIragazkia: aukeratu Denak, Ainguratuak edo Ainguratu gabeak bilatzailearen ondoan ('/').\n\nHautatu kode bat hura eta bere xehetasunak ikusteko. Ekintzak: Enter eremu batean editatzeko, 'p' ainguratzeko, 'r' izena aldatzeko, 'x' esportatzeko (karpeta, Irudiak edo .STL), 'y' edukia kopiatzeko, 'g' irekitzeko eta Ezabatu kentzeko.",
+      "fr": "Ordre : les QR sont triés du plus récent au plus ancien ; appuyez sur 'o' pour inverser l'ordre.\nFiltre : choisissez Tous, Épinglés ou Non épinglés à côté de la recherche ('/').\n\nSélectionnez un code pour le voir avec ses détails. Actions : Entrée sur un champ le modifie, 'p' épingle, 'r' renomme, 'x' exporte (dossier, Images ou .STL), 'y' copie le contenu, 'g' l'ouvre et Suppr le supprime.",
+      "de": "Reihenfolge: QR-Codes sind von neu nach alt sortiert; drücke 'o', um die Reihenfolge umzukehren.\nFilter: wähle Alle, Angeheftet oder Nicht angeheftet neben der Suche ('/').\n\nWähle einen Code, um ihn und seine Details zu sehen. Aktionen: Enter auf einem Feld bearbeitet es, 'p' heftet an, 'r' benennt um, 'x' exportiert (Ordner, Bilder oder .STL), 'y' kopiert den Inhalt, 'g' öffnet ihn und Entf löscht ihn.",
+      "pt": "Ordem: os QR são ordenados do mais recente para o mais antigo; prima 'o' para inverter a ordem.\nFiltro: escolha Todos, Fixados ou Não fixados junto à pesquisa ('/').\n\nSelecione um código para o ver com os seus detalhes. Ações: Enter num campo edita-o, 'p' fixa, 'r' muda o nome, 'x' exporta (pasta, Imagens ou .STL), 'y' copia o conteúdo, 'g' abre-o e Delete elimina-o.",
+      "it": "Ordine: i QR sono ordinati dal più recente al più vecchio; premi 'o' per invertire l'ordine.\nFiltro: scegli Tutti, Fissati o Non fissati accanto alla ricerca ('/').\n\nSeleziona un codice per vederlo con i suoi dettagli. Azioni: Invio su un campo lo modifica, 'p' fissa, 'r' rinomina, 'x' esporta (cartella, Immagini o .STL), 'y' copia il contenuto, 'g' lo apre e Canc lo elimina."
+    },
+    "Press 'i' to add an image (PNG, JPG, JPEG, WEBP or SVG) to the library, or 's' to scan an image and decide what to do with what it holds.": {
+      "es": "Pulsa 'i' para añadir una imagen (PNG, JPG, JPEG, WEBP o SVG) a la biblioteca, o 's' para escanear una imagen y decidir qué hacer con lo que contiene.",
+      "eu": "Sakatu 'i' irudi bat (PNG, JPG, JPEG, WEBP edo SVG) liburutegira gehitzeko, edo 's' irudi bat eskaneatu eta daukanarekin zer egin erabakitzeko.",
+      "fr": "Appuyez sur 'i' pour ajouter une image (PNG, JPG, JPEG, WEBP ou SVG) à la bibliothèque, ou sur 's' pour scanner une image et décider quoi faire de son contenu.",
+      "de": "Drücke 'i', um ein Bild (PNG, JPG, JPEG, WEBP oder SVG) zur Bibliothek hinzuzufügen, oder 's', um ein Bild zu scannen und zu entscheiden, was mit dem Inhalt geschehen soll.",
+      "pt": "Prima 'i' para adicionar uma imagem (PNG, JPG, JPEG, WEBP ou SVG) à biblioteca, ou 's' para ler uma imagem e decidir o que fazer com o que contém.",
+      "it": "Premi 'i' per aggiungere un'immagine (PNG, JPG, JPEG, WEBP o SVG) alla libreria, oppure 's' per scansionare un'immagine e decidere cosa fare del suo contenuto."
+    },
+    "Press ',' for the settings: theme mode and color, language, update checks, library import/export (.zip), clearing the data, crash logs and this tutorial.": {
+      "es": "Pulsa ',' para los ajustes: modo y color del tema, idioma, búsqueda de actualizaciones, importar/exportar la biblioteca (.zip), borrar los datos, registros de errores y este tutorial.",
+      "eu": "Sakatu ',' ezarpenetarako: gaiaren modua eta kolorea, hizkuntza, eguneratzeen bilaketa, liburutegia inportatu/esportatu (.zip), datuak ezabatu, errore-erregistroak eta tutorial hau.",
+      "fr": "Appuyez sur ',' pour les paramètres : mode et couleur du thème, langue, recherche de mises à jour, import/export de la bibliothèque (.zip), effacement des données, journaux de plantage et ce tutoriel.",
+      "de": "Drücke ',' für die Einstellungen: Designmodus und -farbe, Sprache, Update-Prüfung, Bibliothek importieren/exportieren (.zip), Daten löschen, Absturzprotokolle und dieses Tutorial.",
+      "pt": "Prima ',' para as definições: modo e cor do tema, idioma, procura de atualizações, importar/exportar a biblioteca (.zip), apagar os dados, registos de falhas e este tutorial.",
+      "it": "Premi ',' per le impostazioni: modalità e colore del tema, lingua, controllo aggiornamenti, importazione/esportazione della libreria (.zip), cancellazione dei dati, log degli arresti anomali e questo tutorial."
+    }
+  }
+}
