@@ -123,14 +123,14 @@ class Backgrounds:
 
     def load(self) -> None:
         try:
-            j = json.loads(self.paths.backgrounds_path.read_text())
+            j = json.loads(self.paths.backgrounds_path.read_text(encoding="utf-8"))
             self.by_qr = {k: v for k, v in j.items() if isinstance(v, str)}
         except Exception:
             self.by_qr = {}
 
     def _save(self) -> None:
         try:
-            self.paths.backgrounds_path.write_text(json.dumps(self.by_qr))
+            self.paths.backgrounds_path.write_text(json.dumps(self.by_qr), encoding="utf-8")
         except Exception:
             pass
 
@@ -177,7 +177,7 @@ class Library:
 
     def _load_cache(self) -> None:
         try:
-            j = json.loads(self.paths.index_path.read_text())
+            j = json.loads(self.paths.index_path.read_text(encoding="utf-8"))
             self._cache = {
                 k: v
                 for k, v in j.items()
@@ -191,7 +191,7 @@ class Library:
 
     def _save_cache(self) -> None:
         try:
-            self.paths.index_path.write_text(json.dumps(self._cache))
+            self.paths.index_path.write_text(json.dumps(self._cache), encoding="utf-8")
         except Exception:
             pass
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from rich.text import Text
 from textual import work
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -89,16 +90,16 @@ class CreateScreen(Screen):
     CreateScreen #create-body { height: 1fr; }
     CreateScreen #create-form { width: 1fr; min-width: 40; padding: 0 2; }
     CreateScreen #create-preview {
-        width: auto; min-width: 40; padding: 1 2; align-horizontal: center;
-        border-left: tall $panel;
+        width: auto; min-width: 44; padding: 1 2; align-horizontal: center;
+        border-left: vkey $foreground 15%;
     }
     CreateScreen .section-title { color: $primary; text-style: bold; margin-top: 1; }
     CreateScreen .field { height: auto; }
     CreateScreen #type-fields { height: auto; }
-    CreateScreen .field Label { margin-top: 1; color: $text-muted; }
+    CreateScreen .field Label, CreateScreen .field-label { margin-top: 1; color: $text-muted; }
     CreateScreen .field TextArea { height: 5; }
     CreateScreen .field Switch { margin-top: 1; }
-    CreateScreen #preview-info { color: $text-muted; margin-top: 1; width: 40; }
+    CreateScreen #preview-info { margin-top: 1; width: 40; }
     CreateScreen #save { margin-top: 1; width: 100%; }
     CreateScreen .row { height: auto; }
     CreateScreen .row Input { width: 1fr; }
@@ -121,10 +122,10 @@ class CreateScreen(Screen):
         with Horizontal(id="create-body"):
             with VerticalScroll(id="create-form"):
                 yield Label(tr("Create QR code"), classes="section-title")
-                yield Label(tr("Name your QR code"))
+                yield Label(tr("Name your QR code"), classes="field-label")
                 yield Input(f.tag, placeholder=tr("Name your QR code"), id="tag")
                 yield Label(tr("Main content"), classes="section-title")
-                yield Label(tr("QR Type"))
+                yield Label(tr("QR Type"), classes="field-label")
                 yield Select(
                     [(qr_type_label(t), t) for t in QR_TYPES],
                     value=f.type,
@@ -133,18 +134,18 @@ class CreateScreen(Screen):
                 )
                 yield Vertical(id="type-fields")
                 with Collapsible(title=tr("Customization"), id="customization"):
-                    yield Label(tr("Error correction level"))
+                    yield Label(tr("Error correction level"), classes="field-label")
                     yield Select(
                         [(k, k) for k in ERROR_CORRECTION_LEVELS],
                         value=f.error_correction,
                         allow_blank=False,
                         id="ecc",
                     )
-                    yield Label(tr("Primary color:"))
+                    yield Label(tr("Primary color:"), classes="field-label")
                     yield Input(f.fill, placeholder="#000000", id="fill")
-                    yield Label(tr("Background color:"))
+                    yield Label(tr("Background color:"), classes="field-label")
                     yield Input(f.back, placeholder="#ffffff", id="back")
-                    yield Label(tr("Logo/Branding"))
+                    yield Label(tr("Logo/Branding"), classes="field-label")
                     with Horizontal(classes="row"):
                         yield Input(f.logo_path, placeholder="/path/to/logo.png", id="logo")
                         yield Button(tr("Pick Logo"), id="pick-logo")
@@ -215,14 +216,31 @@ class CreateScreen(Screen):
         except Exception as e:  # too long for a QR, for instance
             info.update(tr("Error: {exception}", {"exception": e}))
             return
-        fill, back = parse_color(f.fill), parse_color(f.back)
-        colors = (
-            f"{hex_of(fill)} / {hex_of(back)}"
-            if fill is not None and back is not None
-            else tr("Please enter a color like #1e88e5.")
-        )
-        status = "✓" if f.is_complete else tr("Missing required fields")
-        info.update(f"{qr_type_label(f.type)} · {f.error_correction}\n{colors}\n{status}")
+        info.update(self._preview_text())
+
+    def _preview_text(self) -> Text:
+        f = self.form
+        theme = self.app.current_theme
+        text = Text()
+
+        def line(label: str, value: str | Text) -> None:
+            text.append(f"{label}\n", style="dim")
+            text.append(value)
+            text.append("\n\n")
+
+        line(tr("QR Type"), qr_type_label(f.type))
+        line(tr("Error correction level"), "H (30%)" if f.logo_path else f.error_correction)
+        for label, raw in ((tr("Primary color:"), f.fill), (tr("Background color:"), f.back)):
+            c = parse_color(raw)
+            if c is None:
+                line(label.rstrip(":"), Text(tr("Please enter a color like #1e88e5."), "italic"))
+            else:
+                line(label.rstrip(":"), Text.assemble(("  ", f"on {hex_of(c)}"), f" {hex_of(c)}"))
+        if not f.is_complete:
+            text.append("• ", style=f"bold {theme.warning if theme else 'yellow'}")
+            text.append(tr("Missing required fields"))
+        text.rstrip()
+        return text
 
     # -- events -------------------------------------------------------------
 
@@ -374,6 +392,9 @@ class ScanScreen(Screen):
     ScanScreen #scan-actions { height: auto; margin-top: 1; }
     ScanScreen #scan-actions Button { margin-right: 1; }
     ScanScreen #scan-note { color: $text-muted; }
+    ScanScreen .field-label { margin-top: 1; color: $text-muted; }
+    ScanScreen #scan-qr { margin-right: 2; }
+    ScanScreen #browse { min-width: 8; margin: 0 1; }
     """
 
     def __init__(self, path: str = ""):
@@ -389,10 +410,10 @@ class ScanScreen(Screen):
         yield Header()
         with VerticalScroll(id="scan-body"):
             yield Label(tr("Scan QR code"), classes="section-title")
-            yield Label(tr("Scan an image"))
+            yield Label(tr("Scan an image"), classes="field-label")
             with Horizontal(classes="row"):
                 yield Input(self._initial, placeholder="/path/to/image.png", id="scan-path")
-                yield Button("…", id="browse")
+                yield Button("📂", id="browse")
                 yield Button(tr("Scan QR code"), variant="primary", id="scan")
             yield Static(tr("Camera scanning isn't available in the terminal."), id="scan-note")
             with Vertical(id="scan-result"):
@@ -400,7 +421,7 @@ class ScanScreen(Screen):
                 with Horizontal(id="scan-top"):
                     yield QrGrid(id="scan-qr")
                     yield Static("", id="scan-rows", markup=False)
-                yield Label(tr("Name your QR code"))
+                yield Label(tr("Name your QR code"), classes="field-label")
                 yield Input(placeholder=tr("Name your QR code"), id="scan-tag")
                 with Horizontal(id="scan-actions"):
                     yield Button(tr("Open"), id="open")
@@ -560,12 +581,14 @@ class SettingsScreen(Screen):
     SettingsScreen #settings-body { padding: 0 2; }
     SettingsScreen .section-title { color: $primary; text-style: bold; margin-top: 1; }
     SettingsScreen .card {
-        height: auto; padding: 0 1 1 1; margin-top: 1; border: round $panel-lighten-2;
+        height: auto; padding: 0 1 1 1; margin-top: 1; border: round $foreground 15%;
+        background: $surface;
     }
     SettingsScreen .card-title { text-style: bold; margin-top: 1; }
     SettingsScreen .muted { color: $text-muted; }
     SettingsScreen .row { height: auto; margin-top: 1; }
     SettingsScreen .row Button { margin-right: 1; }
+    SettingsScreen .row > Label { padding-top: 1; }
     SettingsScreen #swatches { height: 3; margin-top: 1; }
     SettingsScreen .swatch { min-width: 6; width: 6; border: none; height: 3; margin-right: 1; color: white; text-style: bold; }
     SettingsScreen Select { width: 40; }

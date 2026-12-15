@@ -253,7 +253,7 @@ def test_every_ui_string_is_translated():
     root = Path(__file__).resolve().parents[1] / "src" / "quicker_tui"
     found = set()
     for f in root.glob("*.py"):
-        for node in ast.walk(ast.parse(f.read_text())):
+        for node in ast.walk(ast.parse(f.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "tr" and node.args:
                 a = node.args[0]
                 for c in (a.body, a.orelse) if isinstance(a, ast.IfExp) else (a,):
@@ -271,3 +271,23 @@ def test_every_ui_string_is_translated():
             if text not in i18n._strings or not i18n._strings[text].get(lang):
                 missing.append((lang, text))
     assert not missing, missing[:10]
+
+
+async def test_narrow_terminal_stacks_details_and_keeps_names_on_one_line(paths):
+    url = "https://github.com/ChoiceZero/QuickeR-Flutter/releases/latest"
+    seed(paths, ("Site", url))
+    i18n.set_language("eu")  # long labels: "Editatu etiketaren izena"
+    app = QuickeRApp(paths)
+    async with app.run_test(size=SIZE) as pilot:
+        await settle(pilot, 0.4)
+        assert "-wide" in app.screen.classes
+        entries = app.query_one("#entries", OptionList)
+        wide = str(entries.get_option("Site").prompt).splitlines()[0]
+        assert wide.endswith("…") and len(wide) <= entries.content_size.width
+
+        await pilot.resize_terminal(100, 44)
+        await settle(pilot, 0.3)
+        assert "-narrow" in app.screen.classes
+        narrow = str(entries.get_option("Site").prompt).splitlines()[0]
+        assert len(narrow) < len(wide) and len(narrow) <= entries.content_size.width
+        assert app.query_one("#detail-actions").has_class("-wrap")

@@ -71,7 +71,7 @@ class AppPaths:
         for d in (self.qr_dir, self.pinned_dir, self.resources_dir):
             d.mkdir(parents=True, exist_ok=True)
         if not self.settings_path.exists():
-            self.settings_path.write_text(json.dumps(DEFAULT_SETTINGS))
+            self.settings_path.write_text(json.dumps(DEFAULT_SETTINGS), encoding="utf-8")
 
     def image_path_of(self, qr_id: str) -> Path | None:
         for d in (self.qr_dir, self.pinned_dir):

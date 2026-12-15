@@ -8,6 +8,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from rich.cells import cell_len
 from rich.text import Text
 from textual import work
 from textual.app import App, ComposeResult
@@ -54,34 +55,59 @@ from .widgets import ChoiceDialog, ConfirmDialog, MessageDialog, PathPicker, Pro
 
 CSS = """
 Screen { background: $background; }
+Button { background: $panel; border-top: tall $panel-lighten-1; border-bottom: tall $panel-darken-2; }
+Button.-textual-compact { border: none; padding: 0 1; }
+Button.-textual-compact:hover { background: $primary 30%; }
+Button.-textual-compact:focus { background: $primary 40%; text-style: bold; }
+Button.-primary { background: $primary; color: $text; }
+Button.-error { background: $error; color: $text; }
 #body { height: 1fr; }
-#library-pane { width: 46%; min-width: 36; padding: 0 1; border-right: tall $panel; }
+#library-pane { width: 34%; max-width: 48; min-width: 34; padding: 0 1; border-right: vkey $foreground 15%; }
 #search { margin-top: 1; }
 #filters { height: auto; }
 #filter { width: 1fr; }
 #order { min-width: 14; }
-#entries { height: 1fr; border: round $panel-lighten-1; background: $surface; }
-#entries:focus { border: round $primary; }
-#results { color: $text-muted; height: 1; }
-#details-pane { width: 1fr; padding: 0 2; }
+#entries, #rows { border: round $foreground 15%; background: $surface; padding: 0 1; }
+#entries { height: 1fr; }
+#entries:focus, #rows:focus { border: round $primary; }
+#entries > .option-list--separator, #rows > .option-list--separator { color: $foreground 10%; }
+#results { color: $text-muted; height: 1; padding: 0 1; }
+#details-pane { width: 1fr; padding: 1 2 0 2; }
 #placeholder { color: $text-muted; margin-top: 2; text-align: center; width: 100%; }
 #details { height: auto; }
-#detail-qr-box { width: 100%; height: auto; align-horizontal: center; }
-#detail-meta { height: auto; margin-top: 1; }
 #detail-title { text-style: bold; color: $primary; }
 #detail-sub { color: $text-muted; }
 #detail-actions { height: auto; margin-top: 1; }
-#detail-actions Button { height: 3; }
-#detail-actions Button { margin: 0 1 1 0; min-width: 8; }
-.section-title { color: $primary; text-style: bold; margin-top: 1; }
-#rows { height: auto; max-height: 20; border: round $panel-lighten-1; background: $surface; }
-#rows:focus { border: round $primary; }
+#detail-actions Button { margin: 0 1 0 0; min-width: 6; }
+#detail-body { height: auto; margin-top: 1; }
+#detail-qr-box { width: auto; height: auto; margin-right: 2; }
+#detail-info { width: 1fr; min-width: 30; height: auto; }
+Screen.-narrow #detail-body { layout: vertical; }
+#detail-actions.-wrap { layout: grid; grid-size: 3; grid-columns: auto; grid-gutter: 1 1; }
+#detail-actions.-wrap Button { width: 100%; margin: 0; }
+Screen.-narrow #detail-qr-box { width: 100%; align-horizontal: center; margin: 0 0 1 0; }
+.section-title { color: $primary; text-style: bold; }
+#rows { height: auto; }
+#tech-box, #colors-box { margin-top: 1; }
 #tech, #colors { height: auto; }
-#tech-actions, #color-actions { height: auto; }
+#tech-actions, #color-actions { height: auto; margin-top: 1; }
 #tech-actions Button, #color-actions Button { margin-right: 1; }
-#toolbar { height: auto; align-horizontal: center; padding: 0 1; background: $panel; }
+#toolbar { height: auto; align-horizontal: center; padding: 1 1; background: $panel; }
 #toolbar Button { margin: 0 1; }
 """
+
+
+class EntryList(OptionList):
+    """The library list; names are clipped to its width, so redraw on resize."""
+
+    def on_resize(self) -> None:
+        app = self.app
+        if isinstance(app, QuickeRApp) and app.library.loaded:
+            app.call_after_refresh(app.library_changed)
+
+
+def _clip(text: str, width: int) -> str:
+    return text if len(text) <= width else text[: width - 1] + "…"
 
 
 def system_is_dark() -> bool:
@@ -115,12 +141,13 @@ def make_theme(seed: int, dark: bool) -> Theme:
 class QuickeRApp(App):
     TITLE = "QuickeR"
     AUTO_FOCUS = "#entries"
+    HORIZONTAL_BREAKPOINTS = [(0, "-narrow"), (128, "-wide")]
     CSS = CSS
     BINDINGS = [
-        Binding("c", "create", "Create"),
-        Binding("s", "scan", "Scan"),
-        Binding("i", "import_image", "Import"),
-        Binding("comma", "settings", "Settings"),
+        Binding("c", "create", "Create", show=False),
+        Binding("s", "scan", "Scan", show=False),
+        Binding("i", "import_image", "Import", show=False),
+        Binding("comma", "settings", "Settings", show=False),
         Binding("slash", "search", "Search"),
         Binding("o", "order", "Order", show=False),
         Binding("p", "pin", "Pin"),
@@ -210,39 +237,51 @@ class QuickeRApp(App):
                         id="filter",
                     )
                     yield Button(self._order_label(), id="order")
-                yield OptionList(id="entries")
+                yield EntryList(id="entries")
                 yield Static("", id="results")
             with VerticalScroll(id="details-pane"):
                 yield Static(tr("Click on an item to view details!"), id="placeholder")
                 with Vertical(id="details"):
-                    with Vertical(id="detail-meta"):
-                        yield Label("", id="detail-title")
-                        yield Static("", id="detail-sub", markup=False)
-                        with Horizontal(id="detail-actions"):
-                            yield Button(tr("Open"), id="act-open")
-                            yield Button("📌", id="act-pin")
-                            yield Button("✎ " + tr("Edit tag name"), id="act-rename")
-                            yield Button(tr("Export"), id="act-export")
-                            yield Button(tr("Copy"), id="act-copy")
-                            yield Button(tr("Delete"), variant="error", id="act-delete")
-                    with Vertical(id="detail-qr-box"):
-                        yield QrGrid(id="detail-qr")
-                    yield Label(tr("Content"), classes="section-title")
-                    yield OptionList(id="rows")
-                    with Collapsible(title=tr("QR technical details"), id="tech-box"):
-                        yield Static("", id="tech", markup=False)
-                        with Horizontal(id="tech-actions"):
-                            yield Button("✎ " + tr("Raw data"), id="edit-raw")
-                    with Collapsible(title=tr("Color scheme"), id="colors-box"):
-                        yield Static("", id="colors")
-                        with Horizontal(id="color-actions"):
-                            yield Button("✎ " + tr("Primary:"), id="edit-fill")
-                            yield Button("✎ " + tr("Background:"), id="edit-back")
+                    yield Label("", id="detail-title")
+                    yield Static("", id="detail-sub", markup=False)
+                    with Horizontal(id="detail-actions"):
+                        yield Button("↗ " + tr("Open"), id="act-open", compact=True)
+                        yield Button("📌", id="act-pin", compact=True)
+                        yield Button("✎ " + tr("Edit tag name"), id="act-rename", compact=True)
+                        yield Button("⇩ " + tr("Export"), id="act-export", compact=True)
+                        yield Button("⧉ " + tr("Copy"), id="act-copy", compact=True)
+                        yield Button(
+                            "✕ " + tr("Delete"), variant="error", id="act-delete", compact=True
+                        )
+                    with Horizontal(id="detail-body"):
+                        with Vertical(id="detail-qr-box"):
+                            yield QrGrid(id="detail-qr")
+                        with Vertical(id="detail-info"):
+                            yield Label(tr("Content"), classes="section-title")
+                            yield OptionList(id="rows")
+                            with Collapsible(title=tr("QR technical details"), id="tech-box"):
+                                yield Static("", id="tech", markup=False)
+                                with Horizontal(id="tech-actions"):
+                                    yield Button("✎ " + tr("Raw data"), id="edit-raw", compact=True)
+                            with Collapsible(title=tr("Color scheme"), id="colors-box"):
+                                yield Static("", id="colors")
+                                with Horizontal(id="color-actions"):
+                                    yield Button(
+                                        "✎ " + tr("Primary:"), id="edit-fill", compact=True
+                                    )
+                                    yield Button(
+                                        "✎ " + tr("Background:"), id="edit-back", compact=True
+                                    )
         with Horizontal(id="toolbar"):
-            yield Button("＋ " + tr("Create QR code"), variant="primary", id="tb-create")
-            yield Button("⌖ " + tr("Scan QR code"), id="tb-scan")
-            yield Button("🖼 " + tr("Import image"), id="tb-import")
-            yield Button("⚙ " + tr("Settings"), id="tb-settings")
+            yield Button(
+                self._tool_label("＋", "Create QR code", "c"),
+                variant="primary",
+                id="tb-create",
+                compact=True,
+            )
+            yield Button(self._tool_label("⌖", "Scan QR code", "s"), id="tb-scan", compact=True)
+            yield Button(self._tool_label("▣", "Import image", "i"), id="tb-import", compact=True)
+            yield Button(self._tool_label("⚙", "Settings", ","), id="tb-settings", compact=True)
         yield Footer()
 
     def on_mount(self) -> None:
@@ -262,6 +301,10 @@ class QuickeRApp(App):
         self.call_from_thread(self.library_changed)
 
     # -- library list -------------------------------------------------------
+
+    @staticmethod
+    def _tool_label(icon: str, text: str, key: str) -> Text:
+        return Text.assemble(f"{icon} {tr(text)}  ", (key, "dim"))
 
     def _order_label(self) -> str:
         return "↓ " + tr("Newest") if self.library.newest_first else "↑ " + tr("Oldest")
@@ -284,10 +327,14 @@ class QuickeRApp(App):
         self._visible = self._filtered()
         ol = self.query_one("#entries", OptionList)
         ol.clear_options()
-        for e in self._visible:
+        # Long names would wrap onto extra lines; keep each to one line.
+        width = max(12, (ol.content_size.width or 40) - 7)
+        for n, e in enumerate(self._visible):
+            if n:
+                ol.add_option(None)
             prompt = Text()
             prompt.append(f"{KIND_ICONS.get(e.kind, '📝')} ")
-            prompt.append(e.display_name.replace("\n", " ")[:60], style="bold")
+            prompt.append(_clip(e.display_name.replace("\n", " "), width), style="bold")
             if e.pinned:
                 prompt.append("  📌")
             prompt.append(f"\n   {e.id} · {e.date_label}", style="dim")
@@ -364,13 +411,16 @@ class QuickeRApp(App):
         )
         self.query_one("#act-pin", Button).label = "📌 " + (tr("Unpin") if e.pinned else tr("Pin"))
         self.query_one("#act-open", Button).disabled = not can_open(e.content)
+        self.call_after_refresh(self._fit_actions)
         rows = self.query_one("#rows", OptionList)
         rows.clear_options()
         try:
             self._rows = qr_detail_rows(parse_qr_content(e.content))
         except Exception:
             self._rows = []
-        for r in self._rows:
+        for n, r in enumerate(self._rows):
+            if n:
+                rows.add_option(None)
             t = Text()
             t.append(r.label, style="dim")
             t.append("  ✎" if r.editable else "", style="dim")
@@ -390,6 +440,14 @@ class QuickeRApp(App):
                 f" {e.back or tr('Unknown')}",
             )
         )
+
+    def _fit_actions(self) -> None:
+        """Lays the action buttons out in a grid when one row can't hold them."""
+        row = self.query_one("#detail-actions", Horizontal)
+        width = self.query_one("#details-pane").content_size.width
+        if width:
+            need = sum(cell_len(str(b.label)) + 3 for b in row.query(Button))
+            row.set_class(need > width, "-wrap")
 
     # -- editing ------------------------------------------------------------
 
