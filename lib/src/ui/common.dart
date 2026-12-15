@@ -44,6 +44,60 @@ BorderRadius vRadius(double top, double bottom) => BorderRadius.only(
   bottomRight: Radius.circular(bottom),
 );
 
+/// Corners of item [i] of [n] in an expressive grouped list: the group is
+/// one big rounded shape, cut into rows with small inner corners.
+BorderRadius groupRadius(int i, int n, [double outer = 24, double inner = 6]) =>
+    vRadius(i == 0 ? outer : inner, i == n - 1 ? outer : inner);
+
+/// The soft "cookie" shape of the expressive shape set, for icon badges.
+const cookieShape = StarBorder(
+  points: 9,
+  innerRadiusRatio: 0.82,
+  pointRounding: 0.55,
+  valleyRounding: 0.45,
+);
+
+/// A tonal icon inside a [shape] (the cookie by default).
+class ShapedIcon extends StatelessWidget {
+  const ShapedIcon(
+    this.icon, {
+    super.key,
+    this.size = 40,
+    this.shape = cookieShape,
+    this.background,
+    this.foreground,
+    this.child,
+  });
+  final IconData icon;
+  final double size;
+  final ShapeBorder shape;
+  final Color? background;
+  final Color? foreground;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.cs;
+    final fg = foreground ?? cs.onPrimaryContainer;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: ShapeDecoration(
+        color: background ?? cs.primaryContainer,
+        shape: shape,
+      ),
+      child: IconTheme(
+        data: IconThemeData(color: fg, size: size * 0.5),
+        child: SizedBox.square(
+          dimension: size * 0.5,
+          child: child ?? Icon(icon, color: fg, size: size * 0.5),
+        ),
+      ),
+    );
+  }
+}
+
 /// The filled primary button used across the app (Save QR, Export...).
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
@@ -77,15 +131,18 @@ class PrimaryButton extends StatelessWidget {
     final style = ElevatedButton.styleFrom(
       elevation: 0,
       backgroundColor: background ?? cs.primary,
-      foregroundColor: foreground ?? cs.surface,
-      iconColor: foreground ?? cs.surface,
-      overlayColor: overlay ?? cs.onPrimaryContainer,
-      padding: padding,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius ?? BorderRadius.circular(20),
-      ),
+      foregroundColor: foreground ?? cs.onPrimary,
+      iconColor: foreground ?? cs.onPrimary,
+      overlayColor: overlay ?? cs.onPrimary,
+      padding: padding ?? const EdgeInsets.symmetric(horizontal: 24),
+      shape: radius == null
+          ? const StadiumBorder()
+          : RoundedRectangleBorder(borderRadius: radius!),
     );
-    final text = Text(label, style: TextStyle(fontSize: fontSize));
+    final text = Text(
+      label,
+      style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600),
+    );
     final button = icon == null
         ? ElevatedButton(onPressed: onPressed, style: style, child: text)
         : ElevatedButton.icon(
@@ -132,8 +189,8 @@ class FilledIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    final bg = background ?? cs.surfaceContainerHigh;
-    final fg = foreground ?? cs.inverseSurface;
+    final bg = background ?? cs.surfaceContainerHighest;
+    final fg = foreground ?? cs.onSurfaceVariant;
     final btn = IconButton(
       onPressed: onPressed ?? () {},
       tooltip: tooltip,
@@ -161,22 +218,9 @@ class IconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = context.cs;
-    return Container(
-      margin: const EdgeInsets.all(4),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: cs.secondaryContainer,
-        shape: BoxShape.circle,
-      ),
-      child: IconTheme(
-        data: IconThemeData(color: cs.primary, size: 20),
-        child: SizedBox(
-          width: 20,
-          height: 20,
-          child: child ?? Icon(icon, color: cs.primary, size: 20),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.all(2),
+      child: ShapedIcon(icon, size: 44, child: child),
     );
   }
 }
@@ -197,17 +241,16 @@ class TitleCaption extends StatelessWidget {
         Text(
           title,
           style: TextStyle(
-            fontSize: 20,
-            color: context.cs.inverseSurface,
-            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            color: context.cs.onSurface,
+            fontWeight: FontWeight.w600,
           ),
         ),
         Text(
           caption,
           style: TextStyle(
-            fontSize: 15,
-            color: captionColor ?? Colors.grey.shade500,
-            fontWeight: FontWeight.w200,
+            fontSize: 14,
+            color: captionColor ?? context.cs.onSurfaceVariant,
           ),
         ),
       ],
@@ -236,16 +279,16 @@ class InfoBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = foreground ?? context.cs.inverseSurface;
+    final fg = foreground ?? context.cs.onSecondaryContainer;
     return Container(
       margin: margin,
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
         color: background ?? context.cs.secondaryContainer,
-        borderRadius: radius ?? BorderRadius.circular(30),
+        borderRadius: radius ?? BorderRadius.circular(24),
       ),
       child: Row(
-        spacing: 10,
+        spacing: 14,
         children: [
           Icon(icon, color: fg),
           Expanded(
@@ -284,9 +327,9 @@ class Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = background ?? context.cs.surfaceContainerHigh;
+    final bg = background ?? context.cs.surfaceContainer;
     final shape = RoundedRectangleBorder(
-      borderRadius: radius ?? BorderRadius.circular(20),
+      borderRadius: radius ?? BorderRadius.circular(24),
     );
     final tile = Theme(
       data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
@@ -344,7 +387,7 @@ class HairLine extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     margin: margin,
     height: 0.5,
-    color: color ?? context.cs.inverseSurface.withValues(alpha: 0.5),
+    color: color ?? context.cs.outlineVariant,
   );
 }
 
@@ -506,11 +549,8 @@ class _ProgressDialogView extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = context.cs;
     final running = s.outcome == ProgressOutcome.running;
-    Widget badge(IconData icon, Color bg, Color fg) => Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      child: Icon(icon, size: 20, color: fg),
-    );
+    Widget badge(IconData icon, Color bg, Color fg) =>
+        ShapedIcon(icon, size: 56, background: bg, foreground: fg);
     final children = switch (s.outcome) {
       ProgressOutcome.running => [
         Padding(
@@ -519,30 +559,31 @@ class _ProgressDialogView extends StatelessWidget {
             tr(
               "Please hang tight, it may take a few seconds.\nDon't close the app.",
             ),
-            style: TextStyle(fontSize: 13, color: Colors.grey.shade500),
+            style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant),
           ),
         ),
         const CircularProgressIndicator(),
       ],
       ProgressOutcome.success => [
-        badge(Icons.check, cs.secondaryContainer, cs.primary),
+        badge(Icons.check_rounded, cs.primaryContainer, cs.onPrimaryContainer),
         Text(s.message, style: TextStyle(fontSize: 16, color: cs.primary)),
         if (s.detail.isNotEmpty)
           Text(
             s.detail,
-            style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+            style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
           ),
       ],
       ProgressOutcome.warning => [
-        badge(Icons.warning, Colors.amber.shade200, Colors.amber.shade600),
+        badge(
+          Icons.warning_rounded,
+          cs.tertiaryContainer,
+          cs.onTertiaryContainer,
+        ),
         Text(s.message, style: TextStyle(fontSize: 16, color: cs.primary)),
       ],
       ProgressOutcome.error => [
-        badge(Icons.close, Colors.red.shade200, Colors.red.shade600),
-        Text(
-          s.message,
-          style: TextStyle(fontSize: 16, color: Colors.red.shade600),
-        ),
+        badge(Icons.close_rounded, cs.errorContainer, cs.onErrorContainer),
+        Text(s.message, style: TextStyle(fontSize: 16, color: cs.error)),
       ],
     };
     return AlertDialog(

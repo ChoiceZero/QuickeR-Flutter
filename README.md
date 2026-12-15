@@ -41,6 +41,7 @@ Most QR websites lock your codes behind an account, expire them after a trial, c
 - Every code is saved to a local library, newest first.
 - Pin the ones you use most, filter by pinned state and reverse the order.
 - Search the library by name or content.
+- Group codes with tags: give a code its tags when you create it or from its details, and open the **Tags** tab in the toolbar to see each tag's codes, rename a tag or delete it.
 - Edit any field of a saved code right where it is shown (or its raw data and colors); the code is generated again when you save, keeping its structure and the fields the app doesn't show.
 - Import and export the whole library as a `.zip`. QR images made by other apps (PNG, JPG, JPEG, WEBP or SVG) are recognised and added too, including Wi-Fi, contact (vCard, MECARD, BIZCARD), e-mail (mailto, MATMSG, SMTP), SMS, event, location, bookmark (MEBKM), 2FA, crypto and payment (SEPA, Swiss QR-bill) codes.
 
@@ -242,6 +243,7 @@ The tests in [`test/`](test) cover the content parsers (Wi-Fi, vCard, MECARD, e-
 | [`lib/src/qr_edit.dart`](lib/src/qr_edit.dart) | Edits one field of a payload in its own structure; what opening a code launches |
 | [`lib/src/qr_image.dart`](lib/src/qr_image.dart) | Renders, decodes and colours QR images; STL export |
 | [`lib/src/library.dart`](lib/src/library.dart) | The library on disk: create, pin, rename, delete, import, export |
+| [`lib/src/tags.dart`](lib/src/tags.dart) | Tags and which code has which (`tags.json`) |
 | [`lib/src/storage.dart`](lib/src/storage.dart) | Data folders and `settings.json` |
 | [`lib/src/ui/`](lib/src/ui) | Screens: library, scanner, creator, details, settings, tutorial |
 

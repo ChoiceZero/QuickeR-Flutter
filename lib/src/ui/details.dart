@@ -20,6 +20,7 @@ import 'detail_rows.dart';
 import 'export.dart';
 import 'inline_edit.dart';
 import 'open_qr.dart';
+import 'tags.dart';
 
 /// The QR image file, read again whenever the code is regenerated (the file
 /// keeps its path, so a plain FileImage would stay cached).
@@ -71,7 +72,7 @@ class DetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final lib = AppScope.of(context).library;
     return ListenableBuilder(
-      listenable: Listenable.merge([lib, lib.backgrounds]),
+      listenable: Listenable.merge([lib, lib.backgrounds, lib.tags]),
       builder: (context, _) {
         if (!lib.entries.contains(entry)) {
           return const SizedBox.shrink();
@@ -132,7 +133,7 @@ class _DetailsBody extends StatelessWidget {
             icon: const Icon(Icons.delete),
             label: Text(tr('Delete')),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red.shade900,
+              backgroundColor: context.cs.error,
               foregroundColor: Colors.white,
               iconColor: Colors.white,
             ),
@@ -598,7 +599,7 @@ class _DetailsBody extends StatelessWidget {
             iconSize: 24,
             padding: EdgeInsets.zero,
             background: cs.primary,
-            foreground: cs.surface,
+            foreground: cs.onPrimary,
             tooltip: tr('Open'),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(13),
@@ -613,7 +614,7 @@ class _DetailsBody extends StatelessWidget {
       iconSize: 24,
       padding: EdgeInsets.zero,
       background: cs.primary,
-      foreground: cs.surface,
+      foreground: cs.onPrimary,
       shape: RoundedRectangleBorder(borderRadius: rightPill()),
       onPressed: () => _share(context),
     );
@@ -627,6 +628,9 @@ class _DetailsBody extends StatelessWidget {
           FilledIcon(
             key: const ValueKey('delete-qr'),
             icon: Icons.delete_rounded,
+            tooltip: tr('Delete'),
+            background: cs.errorContainer,
+            foreground: cs.onErrorContainer,
             onPressed: () => _delete(context),
           ),
           Padding(padding: const EdgeInsets.only(left: 15), child: export),
@@ -635,6 +639,13 @@ class _DetailsBody extends StatelessWidget {
           FilledIcon(
             key: const ValueKey('pin-qr'),
             icon: pinIcon,
+            background: entry.pinned ? cs.tertiary : cs.tertiaryContainer,
+            foreground: entry.pinned ? cs.onTertiary : cs.onTertiaryContainer,
+            shape: entry.pinned
+                ? RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  )
+                : null,
             onPressed: () => _lib(context).togglePin(entry),
           ),
         ],
@@ -674,7 +685,7 @@ class _DetailsBody extends StatelessWidget {
         tr(
           'Tap the pencil of a field to change it. The QR code is generated again when you save.',
         ),
-        style: TextStyle(fontSize: 15, color: Colors.grey.shade500),
+        style: TextStyle(fontSize: 15, color: context.cs.onSurfaceVariant),
       ),
     );
     try {
@@ -695,16 +706,13 @@ class _DetailsBody extends StatelessWidget {
           spacing: 10,
           children: [
             Column(
-              spacing: 3,
+              spacing: 2,
               children: [
                 for (var i = 0; i < rows.length; i++)
                   EditableTile(
                     key: ValueKey('row-${rows[i].field}-${rows[i].index}'),
                     row: rows[i],
-                    radius: vRadius(
-                      i == 0 ? 30 : 8,
-                      i == rows.length - 1 ? 30 : 8,
-                    ),
+                    radius: groupRadius(i, rows.length, 28, 6),
                     onSave: (v) => _saveField(context, rows[i], v),
                   ),
               ],
@@ -728,13 +736,13 @@ class _DetailsBody extends StatelessWidget {
                 editor: RowEditor.multiline,
               ),
               radius: BorderRadius.circular(30),
-              captionColor: Colors.red.shade500,
+              captionColor: context.cs.error,
               onSave: (v) => _saveRaw(context, v),
             ),
             InfoBanner(
               tr('Error: {exception}', {'exception': ex}),
               icon: Icons.error_outline_outlined,
-              background: Colors.red.shade500,
+              background: context.cs.error,
               foreground: Colors.white,
             ),
             Padding(
@@ -743,7 +751,10 @@ class _DetailsBody extends StatelessWidget {
                 tr(
                   'If the QR was imported from a different source, it may have a different structure and thus diplay an error. If this is the case, you may ignore the error message. If not, please open a bug report issue on the GitHub repository.',
                 ),
-                style: TextStyle(fontSize: 15, color: Colors.grey.shade500),
+                style: TextStyle(
+                  fontSize: 15,
+                  color: context.cs.onSurfaceVariant,
+                ),
               ),
             ),
           ],
@@ -771,13 +782,13 @@ class _DetailsBody extends StatelessWidget {
           Row(
             spacing: 5,
             children: [
-              Icon(icon, color: cs.inverseSurface, size: 30),
+              Icon(icon, color: cs.onSurface, size: 30),
               Expanded(
                 child: Text(
                   title,
                   style: TextStyle(
                     fontSize: 20,
-                    color: cs.inverseSurface,
+                    color: cs.onSurface,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -787,7 +798,7 @@ class _DetailsBody extends StatelessWidget {
           ),
           SelectableText(
             value,
-            style: TextStyle(fontSize: 15, color: cs.inverseSurface),
+            style: TextStyle(fontSize: 15, color: cs.onSurface),
           ),
         ],
       ),
@@ -814,8 +825,7 @@ class _DetailsBody extends StatelessWidget {
                 FilledIcon(
                   key: const ValueKey('set-background'),
                   icon: Icons.wallpaper_rounded,
-                  iconSize: 15,
-                  padding: const EdgeInsets.all(5),
+                  iconSize: 20,
                   tooltip: tr('Background image'),
                   onPressed: () => showBackgroundPicker(context, entry.id),
                 ),
@@ -825,18 +835,19 @@ class _DetailsBody extends StatelessWidget {
                     key: const ValueKey('details-title'),
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      fontFamily: fontRegular,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      fontFamily: fontBold,
+                      color: cs.onSurface,
                     ),
                   ),
                 ),
                 FilledIcon(
                   key: const ValueKey('edit-name'),
                   icon: Icons.edit_rounded,
-                  iconSize: 15,
-                  padding: const EdgeInsets.all(5),
+                  iconSize: 20,
+                  tooltip: tr('Edit'),
                   onPressed: () => _editName(context),
                 ),
               ],
@@ -853,7 +864,7 @@ class _DetailsBody extends StatelessWidget {
                   }),
                   key: const ValueKey('background-error'),
                   icon: Icons.error_outline_outlined,
-                  background: Colors.red.shade500,
+                  background: context.cs.error,
                   foreground: Colors.white,
                 ),
               ),
@@ -861,14 +872,14 @@ class _DetailsBody extends StatelessWidget {
           Container(
             width: box,
             height: box,
-            margin: const EdgeInsets.fromLTRB(20, 0, 20, 5),
+            margin: const EdgeInsets.fromLTRB(20, 4, 20, 8),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: cs.inversePrimary,
-              borderRadius: BorderRadius.circular(30),
+              color: cs.primaryContainer,
+              borderRadius: BorderRadius.circular(44),
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(16),
               child: isSvg
                   ? SvgPicture.file(File(entry.path), fit: BoxFit.contain)
                   : Image(
@@ -893,42 +904,40 @@ class _DetailsBody extends StatelessWidget {
             ),
           ),
           _actions(context, width),
-          Container(
-            constraints: const BoxConstraints(maxWidth: 600),
-            height: 0.5,
-            margin: const EdgeInsets.all(20),
-            color: cs.inverseSurface.withValues(alpha: 0.5),
-          ),
+          const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Wrap(
               alignment: WrapAlignment.center,
-              spacing: 10,
-              runSpacing: 10,
+              spacing: 2,
+              runSpacing: 2,
               children: [
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     color: cs.secondaryContainer,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: leftPill(50, 8),
                   ),
                   child: Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 5,
+                    spacing: 8,
                     children: [
                       Icon(
                         Icons.calendar_month_rounded,
-                        color: cs.inverseSurface,
+                        color: cs.onSecondaryContainer,
                         size: 20,
                       ),
                       Padding(
-                        padding: const EdgeInsets.only(right: 20),
+                        padding: const EdgeInsets.only(right: 12),
                         child: Text(
                           tr('Creation date'),
                           style: TextStyle(
                             fontSize: 15,
-                            color: cs.inverseSurface,
-                            fontWeight: FontWeight.bold,
+                            color: cs.onSecondaryContainer,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -936,34 +945,60 @@ class _DetailsBody extends StatelessWidget {
                         entry.dateTimeLabel,
                         style: TextStyle(
                           fontSize: 15,
-                          color: cs.inverseSurface,
+                          color: cs.onSecondaryContainer,
                         ),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 14,
+                  ),
                   decoration: BoxDecoration(
                     color: cs.tertiaryContainer,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: rightPill(50, 8),
                   ),
                   child: Text(
                     entry.sizeLabel,
-                    style: TextStyle(fontSize: 15, color: cs.tertiary),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: cs.onTertiaryContainer,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          _contentRows(context),
-          Divider(
-            color: cs.inverseSurface,
-            thickness: 0.2,
-            indent: 20,
-            endIndent: 20,
-            height: 50,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Center(
+              child: Container(
+                key: const ValueKey('details-tags'),
+                constraints: const BoxConstraints(maxWidth: 600),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                decoration: BoxDecoration(
+                  color: cs.surfaceContainer,
+                  borderRadius: BorderRadius.circular(28),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 10,
+                  children: [
+                    IconTitle(Icons.label_rounded, tr('Tags')),
+                    TagPicker(
+                      selected: _lib(context).tags.of(entry.id),
+                      onChanged: (t) => _lib(context).tags.setFor(entry.id, t),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
+          _contentRows(context),
+          const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Section(

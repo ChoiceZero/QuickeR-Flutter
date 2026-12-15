@@ -41,33 +41,34 @@ Future<void> editRow(
 void main() {
   tearDown(() => debugScanOverride = null);
 
-  testWidgets('the toolbar holds search, scan and import, create beside it', (
-    tester,
-  ) async {
-    final app = await makeApp();
-    await app.start(tester, size: const Size(400, 800));
+  testWidgets(
+    'the toolbar holds search, tags, scan and import, create beside it',
+    (tester) async {
+      final app = await makeApp();
+      await app.start(tester, size: const Size(400, 800));
 
-    final toolbar = find.byKey(const ValueKey('toolbar'));
-    for (final key in ['search-fab', 'scan-fab', 'import-fab']) {
+      final toolbar = find.byKey(const ValueKey('toolbar'));
+      for (final key in ['search-fab', 'tags-fab', 'scan-fab', 'import-fab']) {
+        expect(
+          find.descendant(of: toolbar, matching: find.byKey(ValueKey(key))),
+          findsOneWidget,
+          reason: key,
+        );
+      }
+      final create = find.byKey(const ValueKey('create-fab'));
+      expect(find.descendant(of: toolbar, matching: create), findsNothing);
+      expect(create, findsOneWidget);
+      // Beside the pill, on the same line.
       expect(
-        find.descendant(of: toolbar, matching: find.byKey(ValueKey(key))),
-        findsOneWidget,
-        reason: key,
+        tester.getCenter(create).dy,
+        closeTo(tester.getCenter(toolbar).dy, 1),
       );
-    }
-    final create = find.byKey(const ValueKey('create-fab'));
-    expect(find.descendant(of: toolbar, matching: create), findsNothing);
-    expect(create, findsOneWidget);
-    // Beside the pill, on the same line.
-    expect(
-      tester.getCenter(create).dy,
-      closeTo(tester.getCenter(toolbar).dy, 1),
-    );
-    expect(
-      tester.getTopLeft(create).dx,
-      greaterThan(tester.getTopRight(toolbar).dx),
-    );
-  });
+      expect(
+        tester.getTopLeft(create).dx,
+        greaterThan(tester.getTopRight(toolbar).dx),
+      );
+    },
+  );
 
   testWidgets('editing a field regenerates the code', (tester) async {
     final app = await makeApp();

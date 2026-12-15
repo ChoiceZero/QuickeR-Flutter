@@ -88,11 +88,12 @@ class _TutorialViewState extends State<TutorialView> {
       key: key,
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
+        elevation: 0,
         backgroundColor: cs.primary,
-        foregroundColor: cs.surface,
-        overlayColor: cs.onPrimaryContainer,
+        foregroundColor: cs.onPrimary,
+        overlayColor: cs.onPrimary,
         padding: const EdgeInsets.all(20),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: const StadiumBorder(),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -112,15 +113,7 @@ class _TutorialViewState extends State<TutorialView> {
   }
 
   Widget _badge(IconData icon) {
-    final cs = context.cs;
-    return Container(
-      padding: const EdgeInsets.all(9),
-      decoration: BoxDecoration(
-        color: cs.primaryContainer,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(icon, size: 30, color: cs.primary),
-    );
+    return ShapedIcon(icon, size: 56);
   }
 
   Widget _title(String text) => Text(
@@ -129,7 +122,7 @@ class _TutorialViewState extends State<TutorialView> {
     style: TextStyle(
       fontSize: 25,
       fontFamily: fontBold,
-      color: context.cs.inverseSurface,
+      color: context.cs.onSurface,
       fontWeight: FontWeight.bold,
     ),
   );
@@ -139,21 +132,16 @@ class _TutorialViewState extends State<TutorialView> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          margin: EdgeInsets.only(bottom: gap),
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            color: cs.secondaryContainer,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Icon(Icons.qr_code_2_rounded, color: cs.primary, size: 100),
+        Padding(
+          padding: EdgeInsets.only(bottom: gap),
+          child: const ShapedIcon(Icons.qr_code_2_rounded, size: 120),
         ),
         Text(
           'QuickeR',
           style: TextStyle(
             fontSize: 40,
             fontFamily: fontBold,
-            color: cs.inverseSurface,
+            color: cs.onSurface,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -166,7 +154,7 @@ class _TutorialViewState extends State<TutorialView> {
     child: Text(
       text,
       style: TextStyle(
-        color: Colors.grey.shade500,
+        color: context.cs.onSurfaceVariant,
         fontSize: 19,
         fontFamily: fontBold,
       ),
@@ -177,7 +165,7 @@ class _TutorialViewState extends State<TutorialView> {
     padding: const EdgeInsets.only(bottom: 10),
     child: Text(
       text,
-      style: TextStyle(color: Colors.grey.shade500, fontSize: 15),
+      style: TextStyle(color: context.cs.onSurfaceVariant, fontSize: 15),
     ),
   );
 
@@ -246,7 +234,7 @@ class _TutorialViewState extends State<TutorialView> {
             _logo(),
             Text(
               tr('Your QRs, made quicker.'),
-              style: TextStyle(color: Colors.grey.shade400),
+              style: TextStyle(color: context.cs.onSurfaceVariant),
             ),
             const Spacer(),
             Container(
@@ -262,7 +250,7 @@ class _TutorialViewState extends State<TutorialView> {
                   Icon(Icons.person_rounded, size: 20, color: cs.primary),
                   Text(
                     'By Unax Martínez',
-                    style: TextStyle(fontSize: 15, color: cs.inverseSurface),
+                    style: TextStyle(fontSize: 15, color: cs.onSurface),
                   ),
                 ],
               ),
@@ -326,7 +314,7 @@ class _TutorialViewState extends State<TutorialView> {
             _title(tr('Tutorial')),
             Text(
               tr('Want to learn how to use QuickeR?'),
-              style: TextStyle(color: Colors.grey.shade400),
+              style: TextStyle(color: context.cs.onSurfaceVariant),
             ),
           ],
           bottom: SizedBox(
@@ -400,14 +388,11 @@ class _TutorialViewState extends State<TutorialView> {
                         Icon(
                           Icons.info_outlined,
                           size: 20,
-                          color: cs.inverseSurface,
+                          color: cs.onSurface,
                         ),
                         Text(
                           tr('Optional'),
-                          style: TextStyle(
-                            fontSize: 17,
-                            color: cs.inverseSurface,
-                          ),
+                          style: TextStyle(fontSize: 17, color: cs.onSurface),
                         ),
                       ],
                     ),
@@ -424,7 +409,7 @@ class _TutorialViewState extends State<TutorialView> {
                         ),
                         style: TextStyle(
                           fontSize: 15,
-                          color: Colors.grey.shade500,
+                          color: context.cs.onSurfaceVariant,
                         ),
                       ),
                     ),
@@ -518,7 +503,7 @@ class _TutorialViewState extends State<TutorialView> {
             _title(tr("That's it!")),
             Text(
               tr('The camera is only asked for when you scan a code.'),
-              style: TextStyle(color: Colors.grey.shade400),
+              style: TextStyle(color: context.cs.onSurfaceVariant),
             ),
           ],
           bottom: _bigButton(

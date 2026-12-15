@@ -113,6 +113,14 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tile-Ana Pérez')));
     await tester.pumpAndSettle();
     await shot(tester, 'desktop_details_green_light');
+    // Hold the pull bar mid-drag so it shows its active state.
+    final g = await tester.startGesture(
+      tester.getCenter(find.byKey(const ValueKey('split-handle'))),
+    );
+    await g.moveBy(const Offset(-260, 0));
+    await tester.pumpAndSettle();
+    await shot(tester, 'desktop_resized_green_light');
+    await g.up();
   });
 
   testWidgets('desktop details dark', (tester) async {
@@ -152,6 +160,37 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tile-Shop')));
     await tester.pumpAndSettle();
     await shot(tester, 'mobile_details_pink_dark');
+  });
+
+  testWidgets('mobile sheets', (tester) async {
+    final app = await library(colorToSetting(themeColors[1]), 'Light');
+    File(app.paths.tagsPath).writeAsStringSync(
+      '{"names":["Work","Home","Travel"],"codes":{"Shop":["Work"],"Museum":["Travel"]}}',
+    );
+    await app.start(tester, size: mobile);
+    await shot(tester, 'mobile_library_green_light');
+    Future<void> sheet(
+      String fab,
+      String name,
+      Future<void> Function() then,
+    ) async {
+      await tester.tap(find.byKey(ValueKey(fab)));
+      await tester.pumpAndSettle();
+      await then();
+      await shot(tester, name);
+      Navigator.of(tester.element(find.byType(BottomSheet).last)).pop();
+      await tester.pumpAndSettle();
+    }
+
+    await sheet('tags-fab', 'mobile_tags_green_light', () async {});
+    await sheet('search-fab', 'mobile_search_green_light', () async {
+      await tester.enterText(find.byKey(const ValueKey('search-input')), 'e');
+      await tester.pumpAndSettle();
+    });
+    await sheet('create-fab', 'mobile_create_green_light', () async {});
+    await tester.tap(find.byKey(const ValueKey('tile-Museum')));
+    await tester.pumpAndSettle();
+    await shot(tester, 'mobile_details_green_light');
   });
 
   testWidgets('mobile tutorial', (tester) async {

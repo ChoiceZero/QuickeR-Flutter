@@ -1,7 +1,9 @@
 // The main screen: the library with its filters, the floating actions, the
 // details pane on wide screens and the settings page sliding over it.
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app_info.dart';
 import '../app_state.dart';
@@ -15,6 +17,7 @@ import 'detail_rows.dart';
 import 'details.dart';
 import 'scan.dart';
 import 'settings.dart';
+import 'tags.dart';
 
 enum PinFilter { all, pinned, unpinned }
 
@@ -30,14 +33,9 @@ class LoadingScreen extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: 10,
         children: [
-          Container(
-            margin: const EdgeInsets.only(bottom: 20),
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              color: cs.secondaryContainer,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Icon(Icons.qr_code_2_rounded, color: cs.primary, size: 100),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 20),
+            child: ShapedIcon(Icons.qr_code_2_rounded, size: 120),
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 30),
@@ -46,19 +44,19 @@ class LoadingScreen extends StatelessWidget {
               style: TextStyle(
                 fontSize: 40,
                 fontFamily: fontBold,
-                color: cs.inverseSurface,
+                color: cs.onSurface,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
           SizedBox(
-            width: 50,
-            height: 50,
+            width: 48,
+            height: 48,
             child: CircularProgressIndicator(color: cs.primary, strokeWidth: 5),
           ),
           Text(
             tr('Loading content...'),
-            style: TextStyle(color: Colors.grey.shade400),
+            style: TextStyle(color: cs.onSurfaceVariant),
           ),
         ],
       ),
@@ -67,10 +65,19 @@ class LoadingScreen extends StatelessWidget {
 }
 
 /// One library row: kind icon, tag name, what it holds, pin.
+/// Rows sit in a grouped list: pass [radius] from [groupRadius].
 class QrTile extends StatelessWidget {
-  const QrTile({super.key, required this.entry, required this.onTap});
+  const QrTile({
+    super.key,
+    required this.entry,
+    required this.onTap,
+    this.radius,
+    this.selected = false,
+  });
   final QrEntry entry;
   final VoidCallback onTap;
+  final BorderRadius? radius;
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -78,35 +85,39 @@ class QrTile extends StatelessWidget {
     return ListTile(
       key: ValueKey('tile-${entry.id}'),
       onTap: onTap,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-      leading: Container(
-        padding: const EdgeInsets.all(5),
-        decoration: BoxDecoration(
-          color: cs.secondaryContainer,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(
-          qrKindIcons[entry.kind] ?? Icons.text_fields_rounded,
-          color: cs.primary,
-          size: 30,
-        ),
+      selected: selected,
+      tileColor: cs.surfaceContainer,
+      selectedTileColor: cs.secondaryContainer,
+      selectedColor: cs.onSecondaryContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius ?? BorderRadius.circular(24),
+      ),
+      contentPadding: const EdgeInsets.fromLTRB(12, 4, 16, 4),
+      leading: ShapedIcon(
+        qrKindIcons[entry.kind] ?? Icons.text_fields_rounded,
+        size: 48,
+        background: selected ? cs.primary : null,
+        foreground: selected ? cs.onPrimary : null,
       ),
       title: Text(
         entry.id,
         overflow: TextOverflow.ellipsis,
         maxLines: 1,
-        style: const TextStyle(fontSize: 18, fontFamily: fontRegular),
+        style: TextStyle(
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
+          color: cs.onSurface,
+        ),
       ),
       subtitle: Text(
         entry.displayName,
         overflow: TextOverflow.ellipsis,
         maxLines: 1,
-        style: TextStyle(
-          fontStyle: FontStyle.italic,
-          color: Colors.grey.shade400,
-        ),
+        style: TextStyle(fontSize: 14, color: cs.onSurfaceVariant),
       ),
-      trailing: entry.pinned ? const Icon(Icons.push_pin_rounded) : null,
+      trailing: entry.pinned
+          ? Icon(Icons.push_pin_rounded, color: cs.tertiary, size: 22)
+          : null,
     );
   }
 }
@@ -125,6 +136,11 @@ class _HomeViewState extends State<HomeView> {
   int _settingsGeneration = 0;
   QrEntry? _selected;
   bool _paneCleared = false;
+
+  /// Share of the width the library takes on wide screens.
+  double _split = _defaultSplit;
+  static const _defaultSplit = 0.4;
+  static const _minList = 360.0, _minPane = 420.0, _handle = 16.0;
   final _form = CreateForm();
 
   @override
@@ -239,10 +255,14 @@ class _HomeViewState extends State<HomeView> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade200,
+                  color: context.cs.errorContainer,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.close, size: 20, color: Colors.red.shade600),
+                child: Icon(
+                  Icons.close,
+                  size: 20,
+                  color: context.cs.onErrorContainer,
+                ),
               ),
               Flexible(
                 child: Text(tr('Error: {exception}', {'exception': ex})),
@@ -285,28 +305,40 @@ class _HomeViewState extends State<HomeView> {
                 'QuickeR',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: 30,
+                  fontSize: 34,
                   fontFamily: fontBold,
-                  color: cs.inverseSurface,
-                  fontWeight: FontWeight.bold,
+                  color: cs.onSurface,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
                 ),
               ),
             ),
             FilledIcon(
               icon: Icons.coffee_rounded,
+              tooltip: 'Buy Me a Coffee',
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
               ),
               onPressed: () => openUrl(coffeeUrl),
             ),
             FilledIcon(
               icon: Icons.code,
+              tooltip: 'GitHub',
               onPressed: () => openUrl(repoUrl),
-              child: githubIcon(cs.inverseSurface),
+              child: githubIcon(cs.onSurfaceVariant),
             ),
             FilledIcon(
               key: const ValueKey('open-settings'),
-              icon: Icons.settings,
+              icon: Icons.settings_rounded,
+              tooltip: tr('Settings'),
+              background: cs.secondaryContainer,
+              foreground: cs.onSecondaryContainer,
+              shape: const StarBorder(
+                points: 6,
+                innerRadiusRatio: 0.78,
+                pointRounding: 0.6,
+                valleyRounding: 0.4,
+              ),
               onPressed: _toggleSettings,
             ),
           ],
@@ -324,21 +356,24 @@ class _HomeViewState extends State<HomeView> {
     ];
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.only(left: 10),
+      padding: const EdgeInsets.only(left: 5),
       child: Row(
-        spacing: 20,
+        spacing: 12,
         children: [
           FilledIcon(
             key: const ValueKey('order-toggle'),
             icon: lib.newestFirst
                 ? Icons.arrow_downward_rounded
                 : Icons.arrow_upward_rounded,
-            background: cs.surfaceContainerHighest,
+            background: cs.tertiaryContainer,
+            foreground: cs.onTertiaryContainer,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             onPressed: lib.toggleOrder,
           ),
-          Container(width: 2, height: 30, color: cs.surfaceContainerHighest),
           Row(
-            spacing: 3,
+            spacing: 2,
             children: [
               for (var i = 0; i < filters.length; i++)
                 SegmentButton(
@@ -363,37 +398,46 @@ class _HomeViewState extends State<HomeView> {
 
   Widget _list(List<QrEntry> entries) {
     final cs = context.cs;
-    // Date headers between the rows of different days.
+    // One rounded group per day, with the date above it.
     final items = <Object>[];
-    String? last;
+    final groups = <List<QrEntry>>[];
     for (final e in entries) {
-      final d = e.dateLabel;
-      if (d != last) {
-        items.add(d);
-        last = d;
+      if (groups.isEmpty || groups.last.first.dateLabel != e.dateLabel) {
+        groups.add([]);
+        items.add(e.dateLabel);
       }
-      items.add(e);
+      groups.last.add(e);
+      items.add((e, groups.last));
     }
-    return ListView.separated(
+    return ListView.builder(
       key: PageStorageKey('library-${_filter.name}'),
       padding: const EdgeInsets.only(bottom: 110),
       itemCount: items.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, i) {
         final item = items[i];
         if (item is String) {
-          return Text(
-            item,
-            style: TextStyle(fontSize: 16, color: Colors.grey.shade400),
+          return Padding(
+            padding: EdgeInsets.fromLTRB(16, i == 0 ? 4 : 20, 16, 8),
+            child: Text(
+              item,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: cs.primary,
+              ),
+            ),
           );
         }
-        final e = item as QrEntry;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            QrTile(entry: e, onTap: () => _openDetails(e)),
-            Divider(height: 1, color: cs.surfaceContainer),
-          ],
+        final (e, group) = item as (QrEntry, List<QrEntry>);
+        final at = group.indexOf(e);
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 2),
+          child: QrTile(
+            entry: e,
+            radius: groupRadius(at, group.length),
+            selected: _wide && e == _selected,
+            onTap: () => _openDetails(e),
+          ),
         );
       },
     );
@@ -407,8 +451,8 @@ class _HomeViewState extends State<HomeView> {
     return Container(
       margin: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: cs.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(25),
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(32),
       ),
       clipBehavior: Clip.antiAlias,
       child: AnimatedSwitcher(
@@ -426,18 +470,36 @@ class _HomeViewState extends State<HomeView> {
             : Center(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
-                  child: Text(
-                    _paneCleared
-                        ? tr('Click on an item to view details!')
-                        : tr(
-                            "No QR codes yet! Tap the '+' button to create your first one.",
-                          ),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: fontBold,
-                      fontSize: 16,
-                      color: Colors.grey.shade500,
-                    ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 24,
+                    children: [
+                      ShapedIcon(
+                        Icons.qr_code_2_rounded,
+                        size: 140,
+                        background: cs.secondaryContainer,
+                        foreground: cs.onSecondaryContainer,
+                        shape: const StarBorder(
+                          points: 12,
+                          innerRadiusRatio: 0.86,
+                          pointRounding: 0.5,
+                          valleyRounding: 0.5,
+                        ),
+                      ),
+                      Text(
+                        _paneCleared
+                            ? tr('Click on an item to view details!')
+                            : tr(
+                                "No QR codes yet! Tap the '+' button to create your first one.",
+                              ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: fontBold,
+                          fontSize: 18,
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -456,8 +518,9 @@ class _HomeViewState extends State<HomeView> {
           onPressed: f,
           iconSize: 26,
           style: IconButton.styleFrom(
-            minimumSize: const Size(56, 52),
+            minimumSize: const Size(52, 52),
             foregroundColor: cs.onPrimaryContainer,
+            overlayColor: cs.onPrimaryContainer,
           ),
           icon: Icon(icon),
         );
@@ -470,9 +533,9 @@ class _HomeViewState extends State<HomeView> {
           color: cs.primaryContainer,
           shape: const StadiumBorder(),
           elevation: 3,
-          shadowColor: cs.shadow.withValues(alpha: 0.4),
+          shadowColor: cs.shadow.withValues(alpha: 0.3),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: 2,
@@ -482,6 +545,12 @@ class _HomeViewState extends State<HomeView> {
                   Icons.search_rounded,
                   tr('Search QR codes'),
                   () => openSearch(context, _openDetails),
+                ),
+                tool(
+                  'tags-fab',
+                  Icons.label_rounded,
+                  tr('Tags'),
+                  () => openTagsSheet(context, _openDetails),
                 ),
                 tool(
                   'scan-fab',
@@ -510,7 +579,7 @@ class _HomeViewState extends State<HomeView> {
             backgroundColor: cs.primary,
             foregroundColor: cs.onPrimary,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
             ),
             onPressed: () => openCreator(context, _form),
             child: const Icon(Icons.add_rounded, size: 30),
@@ -548,7 +617,7 @@ class _HomeViewState extends State<HomeView> {
           children: [
             _header(),
             _filters(lib),
-            Divider(height: 0.1, thickness: 0.1, color: Colors.grey.shade400),
+            const SizedBox(height: 2),
             if (lib.entries.isEmpty)
               InfoBanner(
                 key: const ValueKey('empty-tip'),
@@ -557,26 +626,43 @@ class _HomeViewState extends State<HomeView> {
                 ),
               ),
             Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 10,
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: Stack(
-                      children: [
-                        Positioned.fill(child: _list(_visible(lib))),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 12,
-                          child: Center(child: _toolbar()),
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  final library = Stack(
+                    children: [
+                      Positioned.fill(child: _list(_visible(lib))),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 12,
+                        child: Center(child: _toolbar()),
+                      ),
+                    ],
+                  );
+                  if (!wide) return library;
+                  final w = box.maxWidth;
+                  final max = w - _handle - _minPane;
+                  final upper = max < _minList ? _minList : max;
+                  // Read _split at call time: several drag events can arrive
+                  // before the next build.
+                  double width() => (w * _split).clamp(_minList, upper);
+                  final listWidth = width();
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(width: listWidth, child: library),
+                      SplitHandle(
+                        width: _handle,
+                        onDrag: (dx) => setState(
+                          () => _split =
+                              (width() + dx).clamp(_minList, upper) / w,
                         ),
-                      ],
-                    ),
-                  ),
-                  if (wide) Expanded(flex: 3, child: _pane()),
-                ],
+                        onReset: () => setState(() => _split = _defaultSplit),
+                      ),
+                      Expanded(child: _pane()),
+                    ],
+                  );
+                },
               ),
             ),
           ],
@@ -666,7 +752,7 @@ class _SearchSheetState extends State<_SearchSheet> {
         ? tr('No QR codes match your search.')
         : tr('Results: {count}', {'count': matches.length});
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(25),
+      borderRadius: BorderRadius.circular(28),
       borderSide: BorderSide.none,
     );
     return Padding(
@@ -688,6 +774,7 @@ class _SearchSheetState extends State<_SearchSheet> {
                     hintText: tr('Search QR codes'),
                     prefixIcon: const Icon(Icons.search_rounded),
                     filled: true,
+                    fillColor: cs.surfaceContainerHighest,
                     border: border,
                     enabledBorder: border,
                     focusedBorder: border,
@@ -704,19 +791,101 @@ class _SearchSheetState extends State<_SearchSheet> {
           Text(
             status,
             key: const ValueKey('search-status'),
-            style: TextStyle(fontSize: 14, color: Colors.grey.shade500),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: cs.primary,
+            ),
           ),
           Expanded(
             child: ListView.separated(
               itemCount: matches.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: 2),
               itemBuilder: (context, i) => QrTile(
                 entry: matches[i],
+                radius: groupRadius(i, matches.length),
                 onTap: () => widget.onOpen(matches[i]),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The pull bar between the library and the details on wide screens: drag
+/// it (or focus it and use the arrow keys) to resize, double-tap to reset.
+class SplitHandle extends StatefulWidget {
+  const SplitHandle({
+    super.key,
+    required this.width,
+    required this.onDrag,
+    required this.onReset,
+  });
+  final double width;
+  final ValueChanged<double> onDrag;
+  final VoidCallback onReset;
+
+  @override
+  State<SplitHandle> createState() => _SplitHandleState();
+}
+
+class _SplitHandleState extends State<SplitHandle> {
+  bool _hover = false, _dragging = false, _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = context.cs;
+    final active = _hover || _dragging || _focused;
+    return Semantics(
+      label: tr('Resize panels'),
+      child: Focus(
+        onFocusChange: (f) => setState(() => _focused = f),
+        onKeyEvent: (_, e) {
+          if (e is KeyUpEvent) return KeyEventResult.ignored;
+          final step = switch (e.logicalKey) {
+            LogicalKeyboardKey.arrowLeft => -24.0,
+            LogicalKeyboardKey.arrowRight => 24.0,
+            _ => 0.0,
+          };
+          if (step == 0) return KeyEventResult.ignored;
+          widget.onDrag(step);
+          return KeyEventResult.handled;
+        },
+        child: MouseRegion(
+          key: const ValueKey('split-handle'),
+          cursor: SystemMouseCursors.resizeColumn,
+          onEnter: (_) => setState(() => _hover = true),
+          onExit: (_) => setState(() => _hover = false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            // Follow the pointer from where it went down, not after the slop.
+            dragStartBehavior: DragStartBehavior.down,
+            onHorizontalDragStart: (_) => setState(() => _dragging = true),
+            onHorizontalDragUpdate: (d) => widget.onDrag(d.delta.dx),
+            onHorizontalDragEnd: (_) => setState(() => _dragging = false),
+            onHorizontalDragCancel: () => setState(() => _dragging = false),
+            onDoubleTap: widget.onReset,
+            child: SizedBox(
+              width: widget.width,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOutBack,
+                  width: _dragging ? 8 : 4,
+                  height: _dragging ? 64 : (active ? 56 : 48),
+                  decoration: BoxDecoration(
+                    color: _dragging
+                        ? cs.primary
+                        : (active ? cs.onSurface : cs.outline),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
