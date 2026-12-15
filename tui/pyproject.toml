@@ -1,0 +1,47 @@
+[project]
+name = "quicker-tui"
+dynamic = ["version"]
+description = "QuickeR in the terminal: create, scan and organise QR codes without accounts, limits, ads or tracking."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+    "textual>=0.80",
+    "segno>=1.6",
+    "pillow>=10.0",
+    "zxing-cpp>=2.2",
+]
+
+[project.scripts]
+quicker-tui = "quicker_tui.app:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+# The TUI ships with the same version as the Flutter app.
+path = "../VERSION"
+pattern = "(?P<version>[0-9][0-9.]*)"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/quicker_tui"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"../assets/translations.json" = "quicker_tui/translations.json"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

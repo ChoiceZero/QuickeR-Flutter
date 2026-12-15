@@ -1,0 +1,91 @@
+name: TUI
+
+# The terminal version (tui/, Python + Textual): lint, the test suite on every
+# desktop OS and the oldest/newest supported Python, then a wheel that is
+# installed on its own and driven headlessly.
+
+on:
+  pull_request:
+    paths:
+      - "tui/**"
+      - "assets/translations.json"
+      - "VERSION"
+      - "test/fixtures/**"
+      - ".github/workflows/tui.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tui/**"
+      - "assets/translations.json"
+      - "VERSION"
+      - "test/fixtures/**"
+      - ".github/workflows/tui.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tui-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: tui
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      - name: Ruff
+        run: uv run ruff check src tests scripts
+      - name: Formatting
+        run: uv run ruff format --check src tests scripts
+
+  tests:
+    name: Tests (${{ matrix.os }}, Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - name: Run tests
+        run: uv run pytest -q
+
+  wheel:
+    name: Wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Build
+        run: uv build --wheel
+      - name: Install it alone and drive it
+        run: |
+          uv venv /tmp/wheel-env
+          VIRTUAL_ENV=/tmp/wheel-env uv pip install dist/*.whl
+          /tmp/wheel-env/bin/quicker-tui --version
+          # -I: import the installed package, never the source tree.
+          /tmp/wheel-env/bin/python -I scripts/smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tui-wheel-ci
+          path: tui/dist/*.whl

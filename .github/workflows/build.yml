@@ -173,6 +173,34 @@ jobs:
           name: macos-build
           path: QuickeR-macos.zip
 
+  build-tui:
+    name: Build TUI wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tui
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: Build
+        # The version comes from the repo's VERSION file.
+        run: uv build --wheel
+      - name: Check the wheel starts
+        run: |
+          uv venv /tmp/wheel-env
+          VIRTUAL_ENV=/tmp/wheel-env uv pip install dist/*.whl
+          /tmp/wheel-env/bin/quicker-tui --version
+          /tmp/wheel-env/bin/python -I scripts/smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tui-wheel
+          path: tui/dist/*.whl
+
   build-appimage:
     name: Build Linux AppImage
     needs: build-linux

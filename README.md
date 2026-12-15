@@ -82,6 +82,7 @@ Grab the latest build from the **[Releases page](https://github.com/ChoiceZero/Q
 | Linux    | ✅ | `.AppImage` · `.deb` · `.rpm` · portable `.zip` |
 | macOS    | ⚠️ | `.dmg` · portable `.zip` (untested) |
 | iOS      | ❌ | Not built yet. Use the [web version](https://choicezero.github.io/QuickeR-Web/) |
+| Terminal | ✅ | `quicker_tui-*.whl` for Linux, macOS and Windows ([terminal version](#terminal-version)) |
 
 > [!WARNING]
 > I don't own a Mac, so I can't reliably test the macOS build. It may contain errors.
@@ -97,6 +98,17 @@ Grab the latest build from the **[Releases page](https://github.com/ChoiceZero/Q
 
 > [!NOTE]
 > Builds up to v1.1.2 were each signed with a different throwaway key, so Android refuses to update over them. If installing fails with a conflict, uninstall the old QuickeR once. Every later build is signed with the same key and updates in place.
+
+### Terminal version
+
+<a href="tui/README.md"><img src="docs/screenshots/tui_library_blue_dark.png" alt="QuickeR in a terminal" width="560"></a>
+
+QuickeR also runs in a terminal ([`tui/`](tui/README.md), Python + Textual). It has the same QR types, library, editing, import/export, settings and languages as the app, and it draws codes as grids you can scan off the screen. It shares the app's data folder.
+
+```bash
+uv tool install ./quicker_tui-*.whl   # or: pipx install ./quicker_tui-*.whl
+quicker-tui
+```
 
 ### Linux packages
 

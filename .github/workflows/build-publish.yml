@@ -116,4 +116,5 @@ jobs:
             artifacts/android-build/QuickeR.apk
             artifacts/macos-build/QuickeR-macos.zip
             artifacts/macos-dmg/QuickeR-macos.dmg
+            artifacts/tui-wheel/*.whl
           fail_on_unmatched_files: true
