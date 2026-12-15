@@ -866,14 +866,6 @@
       "pt": "Ajude o projeto",
       "it": "Aiuta il progetto"
     },
-    "If the QR was imported from a different source, it may have a different structure and thus diplay an error or incorrect information. If that is not the case, open a bug report issue on the GitHub repository.": {
-      "es": "Si el QR se importó de otra fuente, puede tener una estructura distinta y mostrar un error o información incorrecta. Si no es el caso, abre una incidencia de error en el repositorio de GitHub.",
-      "eu": "QRa beste iturri batetik inportatu bada, egitura ezberdina izan dezake eta errore bat edo informazio okerra erakutsi. Hala ez bada, ireki akats-txosten bat GitHub biltegian.",
-      "fr": "Si le QR a été importé depuis une autre source, sa structure peut différer et afficher une erreur ou des informations incorrectes. Si ce n'est pas le cas, ouvrez un ticket de bug sur le dépôt GitHub.",
-      "de": "Wurde der QR-Code aus einer anderen Quelle importiert, kann er eine andere Struktur haben und einen Fehler oder falsche Informationen anzeigen. Falls das nicht der Fall ist, eröffne bitte ein Fehlerticket im GitHub-Repository.",
-      "pt": "Se o QR foi importado de outra fonte, ele pode ter uma estrutura diferente e exibir um erro ou informações incorretas. Se não for esse o caso, abra um relatório de erro no repositório do GitHub.",
-      "it": "Se il QR è stato importato da un'altra fonte, potrebbe avere una struttura diversa e mostrare un errore o informazioni errate. In caso contrario, apri una segnalazione di bug nel repository GitHub."
-    },
     "If the QR was imported from a different source, it may have a different structure and thus diplay an error. If this is the case, you may ignore the error message. If not, please open a bug report issue on the GitHub repository.": {
       "es": "Si el QR se importó de otra fuente, puede tener una estructura distinta y mostrar un error. En ese caso, puedes ignorar el mensaje de error. Si no, abre una incidencia de error en el repositorio de GitHub.",
       "eu": "QRa beste iturri batetik inportatu bada, egitura ezberdina izan dezake eta errore bat erakutsi. Hala bada, errore-mezua ez ikusi egin dezakezu. Bestela, ireki akats-txosten bat GitHub biltegian.",
@@ -1778,14 +1770,6 @@
       "pt": "Passos para criar seu primeiro código QR",
       "it": "Passaggi per creare il tuo primo codice QR"
     },
-    "Steps:\n1. Click on the image icon above the '+'.\n2. Select an image from your device.\nDone! The QR code will be automatically added to the library.": {
-      "es": "Pasos:\n1. Pulsa el icono de imagen sobre el '+'.\n2. Selecciona una imagen de tu dispositivo.\n¡Listo! El código QR se añadirá automáticamente a la biblioteca.",
-      "eu": "Urratsak:\n1. Sakatu '+'-ren gaineko irudi-ikonoa.\n2. Hautatu irudi bat zure gailutik.\nEginda! QR kodea automatikoki gehituko da liburutegian.",
-      "fr": "Étapes :\n1. Appuyez sur l'icône d'image au-dessus du « + ».\n2. Sélectionnez une image sur votre appareil.\nC'est tout ! Le code QR sera ajouté automatiquement à la bibliothèque.",
-      "de": "Schritte:\n1. Tippe auf das Bild-Symbol über dem „+“.\n2. Wähle ein Bild von deinem Gerät.\nFertig! Der QR-Code wird automatisch zur Bibliothek hinzugefügt.",
-      "pt": "Passos:\n1. Toque no ícone de imagem acima do '+'.\n2. Selecione uma imagem do seu dispositivo.\nPronto! O código QR será adicionado automaticamente à biblioteca.",
-      "it": "Passaggi:\n1. Tocca l'icona dell'immagine sopra il '+'.\n2. Seleziona un'immagine dal tuo dispositivo.\nFatto! Il codice QR verrà aggiunto automaticamente alla libreria."
-    },
     "Street (optional)": {
       "es": "Calle (opcional)",
       "eu": "Kalea (aukerakoa)",
@@ -1882,14 +1866,6 @@
       "pt": "É isso!",
       "it": "Fatto!"
     },
-    "The app doesn't need permissions.": {
-      "es": "La aplicación no necesita permisos.",
-      "eu": "Aplikazioak ez du baimenik behar.",
-      "fr": "L'application n'a besoin d'aucune autorisation.",
-      "de": "Die App benötigt keine Berechtigungen.",
-      "pt": "O aplicativo não precisa de permissões.",
-      "it": "L'app non richiede permessi."
-    },
     "The name contains invalid characters.": {
       "es": "El nombre contiene caracteres no válidos.",
       "eu": "Izenak baliogabeko karaktereak ditu.",
@@ -1961,14 +1937,6 @@
       "de": "Trinkgeld",
       "pt": "Gorjeta",
       "it": "Mancia"
-    },
-    "To view a QR, its actions and its details, click on its row/entry.\n\nActions:\n- Delete\n- Export\n- Share\n- Pin\n\nThe info is in their respective sections.": {
-      "es": "Para ver un QR, sus acciones y sus detalles, pulsa su fila o entrada.\n\nAcciones:\n- Eliminar\n- Exportar\n- Compartir\n- Fijar\n\nLa información está en sus secciones respectivas.",
-      "eu": "QR bat, bere ekintzak eta xehetasunak ikusteko, sakatu bere lerroan edo sarreran.\n\nEkintzak:\n- Ezabatu\n- Esportatu\n- Partekatu\n- Finkatu\n\nInformazioa dagozkien ataletan dago.",
-      "fr": "Pour voir un QR, ses actions et ses détails, appuyez sur sa ligne.\n\nActions :\n- Supprimer\n- Exporter\n- Partager\n- Épingler\n\nLes informations se trouvent dans leurs sections respectives.",
-      "de": "Um einen QR-Code, seine Aktionen und Details anzusehen, tippe auf seinen Eintrag.\n\nAktionen:\n- Löschen\n- Exportieren\n- Teilen\n- Anheften\n\nDie Infos stehen in den jeweiligen Abschnitten.",
-      "pt": "Para ver um QR, suas ações e seus detalhes, toque na linha ou entrada dele.\n\nAções:\n- Excluir\n- Exportar\n- Compartilhar\n- Fixar\n\nAs informações estão nas respectivas seções.",
-      "it": "Per vedere un QR, le sue azioni e i suoi dettagli, tocca la sua riga.\n\nAzioni:\n- Elimina\n- Esporta\n- Condividi\n- Fissa\n\nLe informazioni si trovano nelle rispettive sezioni."
     },
     "Tools": {
       "es": "Herramientas",
@@ -2361,6 +2329,302 @@
       "de": "Bild hinzufügen",
       "pt": "Adicionar imagem",
       "it": "Aggiungi immagine"
+    },
+    "Amount (optional)": {
+      "es": "Importe (opcional)",
+      "eu": "Zenbatekoa (aukerakoa)",
+      "fr": "Montant (facultatif)",
+      "de": "Betrag (optional)",
+      "pt": "Valor (opcional)",
+      "it": "Importo (facoltativo)"
+    },
+    "Authenticator apps add the account when they scan this code. The secret key is the one the website shows when you set up two-factor authentication.": {
+      "es": "Las apps de autenticación añaden la cuenta al escanear este código. La clave secreta es la que muestra la web al activar la verificación en dos pasos.",
+      "eu": "Autentifikazio-aplikazioek kontua gehitzen dute kode hau eskaneatzean. Gako sekretua bi urratseko egiaztapena aktibatzean webguneak erakusten duena da.",
+      "fr": "Les applications d'authentification ajoutent le compte en scannant ce code. La clé secrète est celle que le site affiche lorsque vous activez l'authentification à deux facteurs.",
+      "de": "Authenticator-Apps fügen das Konto hinzu, wenn sie diesen Code scannen. Der geheime Schlüssel ist der, den die Website beim Einrichten der Zwei-Faktor-Authentifizierung anzeigt.",
+      "pt": "Os apps autenticadores adicionam a conta ao ler este código. A chave secreta é a que o site mostra ao configurar a autenticação de dois fatores.",
+      "it": "Le app di autenticazione aggiungono l'account quando scansionano questo codice. La chiave segreta è quella che il sito mostra quando attivi l'autenticazione a due fattori."
+    },
+    "BIC (optional)": {
+      "es": "BIC (opcional)",
+      "eu": "BIC (aukerakoa)",
+      "fr": "BIC (facultatif)",
+      "de": "BIC (optional)",
+      "pt": "BIC (opcional)",
+      "it": "BIC (facoltativo)"
+    },
+    "Bank payment (SEPA)": {
+      "es": "Pago bancario (SEPA)",
+      "eu": "Banku-ordainketa (SEPA)",
+      "fr": "Paiement bancaire (SEPA)",
+      "de": "Banküberweisung (SEPA)",
+      "pt": "Pagamento bancário (SEPA)",
+      "it": "Pagamento bancario (SEPA)"
+    },
+    "Create QR code": {
+      "es": "Crear código QR",
+      "eu": "Sortu QR kodea",
+      "fr": "Créer un code QR",
+      "de": "QR-Code erstellen",
+      "pt": "Criar código QR",
+      "it": "Crea codice QR"
+    },
+    "Crypto": {
+      "es": "Cripto",
+      "eu": "Kripto",
+      "fr": "Crypto",
+      "de": "Krypto",
+      "pt": "Cripto",
+      "it": "Cripto"
+    },
+    "Currency": {
+      "es": "Moneda",
+      "eu": "Moneta",
+      "fr": "Devise",
+      "de": "Währung",
+      "pt": "Moeda",
+      "it": "Valuta"
+    },
+    "Edit": {
+      "es": "Editar",
+      "eu": "Editatu",
+      "fr": "Modifier",
+      "de": "Bearbeiten",
+      "pt": "Editar",
+      "it": "Modifica"
+    },
+    "European banking apps fill in a transfer when they scan this code. Amounts are in euros.": {
+      "es": "Las apps bancarias europeas rellenan una transferencia al escanear este código. Los importes son en euros.",
+      "eu": "Europako banku-aplikazioek transferentzia bat betetzen dute kode hau eskaneatzean. Zenbatekoak eurotan daude.",
+      "fr": "Les applications bancaires européennes remplissent un virement en scannant ce code. Les montants sont en euros.",
+      "de": "Europäische Banking-Apps füllen eine Überweisung aus, wenn sie diesen Code scannen. Beträge sind in Euro.",
+      "pt": "Os apps bancários europeus preenchem uma transferência ao ler este código. Os valores são em euros.",
+      "it": "Le app bancarie europee compilano un bonifico quando scansionano questo codice. Gli importi sono in euro."
+    },
+    "Flashlight": {
+      "es": "Linterna",
+      "eu": "Linterna",
+      "fr": "Lampe torche",
+      "de": "Taschenlampe",
+      "pt": "Lanterna",
+      "it": "Torcia"
+    },
+    "Import image": {
+      "es": "Importar imagen",
+      "eu": "Inportatu irudia",
+      "fr": "Importer une image",
+      "de": "Bild importieren",
+      "pt": "Importar imagem",
+      "it": "Importa immagine"
+    },
+    "Issuer (optional)": {
+      "es": "Emisor (opcional)",
+      "eu": "Igorlea (aukerakoa)",
+      "fr": "Émetteur (facultatif)",
+      "de": "Aussteller (optional)",
+      "pt": "Emissor (opcional)",
+      "it": "Emittente (facoltativo)"
+    },
+    "No": {
+      "es": "No",
+      "eu": "Ez",
+      "fr": "Non",
+      "de": "Nein",
+      "pt": "Não",
+      "it": "No"
+    },
+    "No app on this device can open this QR code.": {
+      "es": "Ninguna app de este dispositivo puede abrir este código QR.",
+      "eu": "Gailu honetako aplikazio batek ere ezin du QR kode hau ireki.",
+      "fr": "Aucune application de cet appareil ne peut ouvrir ce code QR.",
+      "de": "Keine App auf diesem Gerät kann diesen QR-Code öffnen.",
+      "pt": "Nenhum app deste dispositivo consegue abrir este código QR.",
+      "it": "Nessuna app su questo dispositivo può aprire questo codice QR."
+    },
+    "Please enter a color like #1e88e5.": {
+      "es": "Introduce un color como #1e88e5.",
+      "eu": "Idatzi kolore bat, adibidez #1e88e5.",
+      "fr": "Saisissez une couleur comme #1e88e5.",
+      "de": "Gib eine Farbe wie #1e88e5 ein.",
+      "pt": "Digite uma cor como #1e88e5.",
+      "it": "Inserisci un colore come #1e88e5."
+    },
+    "Please enter a date like 2026-01-31 or 2026-01-31 09:30.": {
+      "es": "Introduce una fecha como 2026-01-31 o 2026-01-31 09:30.",
+      "eu": "Idatzi data bat, adibidez 2026-01-31 edo 2026-01-31 09:30.",
+      "fr": "Saisissez une date comme 2026-01-31 ou 2026-01-31 09:30.",
+      "de": "Gib ein Datum wie 2026-01-31 oder 2026-01-31 09:30 ein.",
+      "pt": "Digite uma data como 2026-01-31 ou 2026-01-31 09:30.",
+      "it": "Inserisci una data come 2026-01-31 o 2026-01-31 09:30."
+    },
+    "Please enter a number.": {
+      "es": "Introduce un número.",
+      "eu": "Idatzi zenbaki bat.",
+      "fr": "Saisissez un nombre.",
+      "de": "Gib eine Zahl ein.",
+      "pt": "Digite um número.",
+      "it": "Inserisci un numero."
+    },
+    "Please enter an amount like 12.50 EUR.": {
+      "es": "Introduce un importe como 12.50 EUR.",
+      "eu": "Idatzi zenbateko bat, adibidez 12.50 EUR.",
+      "fr": "Saisissez un montant comme 12.50 EUR.",
+      "de": "Gib einen Betrag wie 12.50 EUR ein.",
+      "pt": "Digite um valor como 12.50 EUR.",
+      "it": "Inserisci un importo come 12.50 EUR."
+    },
+    "QR code saved to the library.": {
+      "es": "Código QR guardado en la biblioteca.",
+      "eu": "QR kodea liburutegian gorde da.",
+      "fr": "Code QR enregistré dans la bibliothèque.",
+      "de": "QR-Code in der Bibliothek gespeichert.",
+      "pt": "Código QR salvo na biblioteca.",
+      "it": "Codice QR salvato nella libreria."
+    },
+    "QR code updated.": {
+      "es": "Código QR actualizado.",
+      "eu": "QR kodea eguneratu da.",
+      "fr": "Code QR mis à jour.",
+      "de": "QR-Code aktualisiert.",
+      "pt": "Código QR atualizado.",
+      "it": "Codice QR aggiornato."
+    },
+    "QuickeR needs the camera to scan codes. Allow it in the system settings, or scan an image instead.": {
+      "es": "QuickeR necesita la cámara para escanear códigos. Permítela en los ajustes del sistema o escanea una imagen.",
+      "eu": "QuickeR-ek kamera behar du kodeak eskaneatzeko. Baimendu sistemaren ezarpenetan, edo eskaneatu irudi bat.",
+      "fr": "QuickeR a besoin de la caméra pour scanner des codes. Autorisez-la dans les réglages du système, ou scannez plutôt une image.",
+      "de": "QuickeR braucht die Kamera, um Codes zu scannen. Erlaube sie in den Systemeinstellungen oder scanne stattdessen ein Bild.",
+      "pt": "O QuickeR precisa da câmera para ler códigos. Permita-a nas configurações do sistema ou leia uma imagem.",
+      "it": "QuickeR ha bisogno della fotocamera per scansionare i codici. Consentila nelle impostazioni di sistema o scansiona un'immagine."
+    },
+    "Recipient (optional)": {
+      "es": "Destinatario (opcional)",
+      "eu": "Hartzailea (aukerakoa)",
+      "fr": "Bénéficiaire (facultatif)",
+      "de": "Empfänger (optional)",
+      "pt": "Destinatário (opcional)",
+      "it": "Destinatario (facoltativo)"
+    },
+    "Reference (optional)": {
+      "es": "Referencia (opcional)",
+      "eu": "Erreferentzia (aukerakoa)",
+      "fr": "Référence (facultatif)",
+      "de": "Verwendungszweck (optional)",
+      "pt": "Referência (opcional)",
+      "it": "Causale (facoltativo)"
+    },
+    "Save to library": {
+      "es": "Guardar en la biblioteca",
+      "eu": "Gorde liburutegian",
+      "fr": "Enregistrer dans la bibliothèque",
+      "de": "In der Bibliothek speichern",
+      "pt": "Salvar na biblioteca",
+      "it": "Salva nella libreria"
+    },
+    "Scan QR code": {
+      "es": "Escanear código QR",
+      "eu": "Eskaneatu QR kodea",
+      "fr": "Scanner un code QR",
+      "de": "QR-Code scannen",
+      "pt": "Ler código QR",
+      "it": "Scansiona codice QR"
+    },
+    "Scan an image": {
+      "es": "Escanear una imagen",
+      "eu": "Eskaneatu irudi bat",
+      "fr": "Scanner une image",
+      "de": "Bild scannen",
+      "pt": "Ler uma imagem",
+      "it": "Scansiona un'immagine"
+    },
+    "Scanned QR code": {
+      "es": "Código QR escaneado",
+      "eu": "Eskaneatutako QR kodea",
+      "fr": "Code QR scanné",
+      "de": "Gescannter QR-Code",
+      "pt": "Código QR lido",
+      "it": "Codice QR scansionato"
+    },
+    "Steps:\n1. Click on the image icon in the bar at the bottom.\n2. Select an image from your device.\nDone! The QR code will be automatically added to the library.\n\nScanning:\nClick on the scanner icon in the bar to read a code with the camera (or from an image on computers). You can then open it, edit it or save it to the library.": {
+      "es": "Pasos:\n1. Pulsa el icono de imagen de la barra inferior.\n2. Selecciona una imagen de tu dispositivo.\n¡Listo! El código QR se añadirá automáticamente a la biblioteca.\n\nEscanear:\nPulsa el icono del escáner de la barra para leer un código con la cámara (o desde una imagen en ordenadores). Después puedes abrirlo, editarlo o guardarlo en la biblioteca.",
+      "eu": "Urratsak:\n1. Sakatu beheko barrako irudiaren ikonoa.\n2. Hautatu irudi bat zure gailutik.\nEginda! QR kodea automatikoki gehituko da liburutegira.\n\nEskaneatu:\nSakatu barrako eskanerraren ikonoa kode bat kamerarekin irakurtzeko (edo irudi batetik ordenagailuetan). Ondoren ireki, editatu edo liburutegian gorde dezakezu.",
+      "fr": "Étapes :\n1. Cliquez sur l'icône d'image de la barre en bas.\n2. Sélectionnez une image sur votre appareil.\nC'est fait ! Le code QR sera ajouté automatiquement à la bibliothèque.\n\nScanner :\nCliquez sur l'icône du scanner dans la barre pour lire un code avec la caméra (ou depuis une image sur ordinateur). Vous pouvez ensuite l'ouvrir, le modifier ou l'enregistrer dans la bibliothèque.",
+      "de": "Schritte:\n1. Klicke auf das Bildsymbol in der unteren Leiste.\n2. Wähle ein Bild von deinem Gerät.\nFertig! Der QR-Code wird automatisch zur Bibliothek hinzugefügt.\n\nScannen:\nKlicke auf das Scanner-Symbol in der Leiste, um einen Code mit der Kamera zu lesen (oder auf Computern aus einem Bild). Danach kannst du ihn öffnen, bearbeiten oder in der Bibliothek speichern.",
+      "pt": "Passos:\n1. Clique no ícone de imagem da barra inferior.\n2. Selecione uma imagem do seu dispositivo.\nPronto! O código QR será adicionado automaticamente à biblioteca.\n\nLer:\nClique no ícone do leitor na barra para ler um código com a câmera (ou a partir de uma imagem em computadores). Depois você pode abri-lo, editá-lo ou salvá-lo na biblioteca.",
+      "it": "Passaggi:\n1. Fai clic sull'icona dell'immagine nella barra in basso.\n2. Seleziona un'immagine dal tuo dispositivo.\nFatto! Il codice QR verrà aggiunto automaticamente alla libreria.\n\nScansione:\nFai clic sull'icona dello scanner nella barra per leggere un codice con la fotocamera (o da un'immagine sui computer). Poi puoi aprirlo, modificarlo o salvarlo nella libreria."
+    },
+    "Tap the pencil of a field to change it. The QR code is generated again when you save.": {
+      "es": "Pulsa el lápiz de un campo para cambiarlo. El código QR se vuelve a generar al guardar.",
+      "eu": "Sakatu eremu baten arkatza aldatzeko. QR kodea berriro sortzen da gordetzean.",
+      "fr": "Touchez le crayon d'un champ pour le modifier. Le code QR est généré à nouveau à l'enregistrement.",
+      "de": "Tippe auf den Stift eines Feldes, um es zu ändern. Der QR-Code wird beim Speichern neu erzeugt.",
+      "pt": "Toque no lápis de um campo para alterá-lo. O código QR é gerado novamente ao salvar.",
+      "it": "Tocca la matita di un campo per modificarlo. Il codice QR viene rigenerato al salvataggio."
+    },
+    "The QR code could not be regenerated: {e}": {
+      "es": "No se pudo regenerar el código QR: {e}",
+      "eu": "Ezin izan da QR kodea berriro sortu: {e}",
+      "fr": "Le code QR n'a pas pu être régénéré : {e}",
+      "de": "Der QR-Code konnte nicht neu erzeugt werden: {e}",
+      "pt": "Não foi possível gerar novamente o código QR: {e}",
+      "it": "Impossibile rigenerare il codice QR: {e}"
+    },
+    "The camera could not be started: {e}": {
+      "es": "No se pudo iniciar la cámara: {e}",
+      "eu": "Ezin izan da kamera abiarazi: {e}",
+      "fr": "La caméra n'a pas pu démarrer : {e}",
+      "de": "Die Kamera konnte nicht gestartet werden: {e}",
+      "pt": "Não foi possível iniciar a câmera: {e}",
+      "it": "Impossibile avviare la fotocamera: {e}"
+    },
+    "This field cannot be empty.": {
+      "es": "Este campo no puede estar vacío.",
+      "eu": "Eremu hau ezin da hutsik egon.",
+      "fr": "Ce champ ne peut pas être vide.",
+      "de": "Dieses Feld darf nicht leer sein.",
+      "pt": "Este campo não pode ficar vazio.",
+      "it": "Questo campo non può essere vuoto."
+    },
+    "Title": {
+      "es": "Título",
+      "eu": "Izenburua",
+      "fr": "Titre",
+      "de": "Titel",
+      "pt": "Título",
+      "it": "Titolo"
+    },
+    "To view a QR, its actions and its details, click on its row/entry.\n\nActions:\n- Delete\n- Export\n- Open\n- Share\n- Pin\n\nThe info is in their respective sections. Tap the pencil next to a field to edit it: the QR code is generated again when you save.": {
+      "es": "Para ver un QR, sus acciones y sus detalles, pulsa en su fila/entrada.\n\nAcciones:\n- Eliminar\n- Exportar\n- Abrir\n- Compartir\n- Fijar\n\nLa información está en sus respectivas secciones. Pulsa el lápiz junto a un campo para editarlo: el código QR se vuelve a generar al guardar.",
+      "eu": "QR bat, bere ekintzak eta xehetasunak ikusteko, sakatu bere errenkadan/sarreran.\n\nEkintzak:\n- Ezabatu\n- Esportatu\n- Ireki\n- Partekatu\n- Finkatu\n\nInformazioa dagozkion ataletan dago. Sakatu eremu baten ondoko arkatza editatzeko: QR kodea berriro sortzen da gordetzean.",
+      "fr": "Pour voir un QR, ses actions et ses détails, cliquez sur sa ligne/entrée.\n\nActions :\n- Supprimer\n- Exporter\n- Ouvrir\n- Partager\n- Épingler\n\nLes infos se trouvent dans leurs sections respectives. Touchez le crayon à côté d'un champ pour le modifier : le code QR est généré à nouveau à l'enregistrement.",
+      "de": "Um einen QR, seine Aktionen und Details zu sehen, klicke auf seine Zeile/seinen Eintrag.\n\nAktionen:\n- Löschen\n- Exportieren\n- Öffnen\n- Teilen\n- Anheften\n\nDie Infos stehen in den jeweiligen Abschnitten. Tippe auf den Stift neben einem Feld, um es zu bearbeiten: Der QR-Code wird beim Speichern neu erzeugt.",
+      "pt": "Para ver um QR, suas ações e seus detalhes, clique na sua linha/entrada.\n\nAções:\n- Excluir\n- Exportar\n- Abrir\n- Compartilhar\n- Fixar\n\nAs informações estão em suas respectivas seções. Toque no lápis ao lado de um campo para editá-lo: o código QR é gerado novamente ao salvar.",
+      "it": "Per vedere un QR, le sue azioni e i suoi dettagli, fai clic sulla sua riga/voce.\n\nAzioni:\n- Elimina\n- Esporta\n- Apri\n- Condividi\n- Fissa\n\nLe informazioni sono nelle rispettive sezioni. Tocca la matita accanto a un campo per modificarlo: il codice QR viene rigenerato al salvataggio."
+    },
+    "Two-factor (2FA)": {
+      "es": "Doble factor (2FA)",
+      "eu": "Bi urratseko (2FA)",
+      "fr": "Double facteur (2FA)",
+      "de": "Zwei-Faktor (2FA)",
+      "pt": "Dois fatores (2FA)",
+      "it": "Due fattori (2FA)"
+    },
+    "Wallet address": {
+      "es": "Dirección del monedero",
+      "eu": "Zorroaren helbidea",
+      "fr": "Adresse du portefeuille",
+      "de": "Wallet-Adresse",
+      "pt": "Endereço da carteira",
+      "it": "Indirizzo del portafoglio"
+    },
+    "The camera is only asked for when you scan a code.": {
+      "es": "La cámara solo se pide al escanear un código.",
+      "eu": "Kamera kode bat eskaneatzean bakarrik eskatzen da.",
+      "fr": "La caméra n'est demandée que lorsque vous scannez un code.",
+      "de": "Die Kamera wird nur beim Scannen eines Codes angefragt.",
+      "pt": "A câmera só é pedida quando você lê um código.",
+      "it": "La fotocamera viene richiesta solo quando scansioni un codice."
     }
   }
 }

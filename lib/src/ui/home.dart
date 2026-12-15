@@ -13,6 +13,7 @@ import 'common.dart';
 import 'create.dart';
 import 'detail_rows.dart';
 import 'details.dart';
+import 'scan.dart';
 import 'settings.dart';
 
 enum PinFilter { all, pinned, unpinned }
@@ -375,7 +376,7 @@ class _HomeViewState extends State<HomeView> {
     }
     return ListView.separated(
       key: PageStorageKey('library-${_filter.name}'),
-      padding: const EdgeInsets.only(bottom: 220),
+      padding: const EdgeInsets.only(bottom: 110),
       itemCount: items.length,
       separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, i) {
@@ -444,39 +445,88 @@ class _HomeViewState extends State<HomeView> {
     );
   }
 
-  Widget _fabs() {
+  /// The Material 3 expressive floating toolbar: a pill with the library
+  /// tools, and the create button beside it.
+  Widget _toolbar() {
     final cs = context.cs;
-    return Column(
+    Widget tool(String key, IconData icon, String tooltip, VoidCallback f) =>
+        IconButton(
+          key: ValueKey(key),
+          tooltip: tooltip,
+          onPressed: f,
+          iconSize: 26,
+          style: IconButton.styleFrom(
+            minimumSize: const Size(56, 52),
+            foregroundColor: cs.onPrimaryContainer,
+          ),
+          icon: Icon(icon),
+        );
+    return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      spacing: 10,
+      spacing: 8,
       children: [
-        FloatingActionButton(
-          key: const ValueKey('search-fab'),
-          heroTag: null,
-          backgroundColor: cs.tertiaryContainer,
-          onPressed: () => openSearch(context, _openDetails),
-          child: Icon(Icons.search_rounded, color: cs.tertiary),
-        ),
-        FloatingActionButton(
-          key: const ValueKey('import-fab'),
-          heroTag: null,
-          backgroundColor: cs.tertiaryContainer,
-          onPressed: _importExternal,
-          child: Icon(Icons.add_photo_alternate_rounded, color: cs.tertiary),
+        Material(
+          key: const ValueKey('toolbar'),
+          color: cs.primaryContainer,
+          shape: const StadiumBorder(),
+          elevation: 3,
+          shadowColor: cs.shadow.withValues(alpha: 0.4),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 2,
+              children: [
+                tool(
+                  'search-fab',
+                  Icons.search_rounded,
+                  tr('Search QR codes'),
+                  () => openSearch(context, _openDetails),
+                ),
+                tool(
+                  'scan-fab',
+                  Icons.qr_code_scanner_rounded,
+                  tr('Scan QR code'),
+                  () => scanAndShow(context, onSaved: _showSaved),
+                ),
+                tool(
+                  'import-fab',
+                  Icons.add_photo_alternate_rounded,
+                  tr('Import image'),
+                  _importExternal,
+                ),
+              ],
+            ),
+          ),
         ),
         SizedBox(
-          width: 70,
-          height: 70,
+          width: 64,
+          height: 64,
           child: FloatingActionButton(
             key: const ValueKey('create-fab'),
             heroTag: null,
+            tooltip: tr('Create QR code'),
+            elevation: 3,
+            backgroundColor: cs.primary,
+            foregroundColor: cs.onPrimary,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             onPressed: () => openCreator(context, _form),
-            child: const Icon(Icons.add_rounded),
+            child: const Icon(Icons.add_rounded, size: 30),
           ),
         ),
       ],
     );
+  }
+
+  /// Shows a code that was just saved from a scan.
+  Future<void> _showSaved(QrEntry e) async {
+    if (!_wide) {
+      // Let the result sheet finish closing first.
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    }
+    if (mounted) _openDetails(e);
   }
 
   @override
@@ -511,7 +561,20 @@ class _HomeViewState extends State<HomeView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 10,
                 children: [
-                  Expanded(flex: 2, child: _list(_visible(lib))),
+                  Expanded(
+                    flex: 2,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(child: _list(_visible(lib))),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 12,
+                          child: Center(child: _toolbar()),
+                        ),
+                      ],
+                    ),
+                  ),
                   if (wide) Expanded(flex: 3, child: _pane()),
                 ],
               ),
@@ -522,7 +585,6 @@ class _HomeViewState extends State<HomeView> {
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(child: overview),
-            Positioned(right: 10, bottom: 10, child: _fabs()),
             Positioned.fill(
               child: Offstage(
                 offstage: !_settingsVisible,

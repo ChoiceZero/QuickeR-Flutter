@@ -28,16 +28,21 @@ Most QR websites lock your codes behind an account, expire them after a trial, c
 ## Features
 
 **Create**
-- Text and links, Wi-Fi, email, SMS, phone numbers, locations, calendar events and contacts (vCard).
+- Text and links, Wi-Fi, email, SMS, phone numbers, locations, calendar events, contacts (vCard), two-factor (2FA) setup, crypto payments and SEPA bank transfers.
 - Live preview that updates on every change.
 - Choose the error correction level.
 - Custom colors and a logo in the center of the code.
+
+**Scan**
+- Scan codes with the camera on Android and macOS, or from an image on every platform.
+- See what a scanned code holds before anything happens, then open it (link, call, message, e-mail, map, contact, event...), edit it or save it to the library.
 
 **Organise**
 - Every code is saved to a local library, newest first.
 - Pin the ones you use most, filter by pinned state and reverse the order.
 - Search the library by name or content.
-- Import and export the whole library as a `.zip`. QR images made by other apps (PNG, JPG, JPEG, WEBP or SVG) are recognised and added too, including Wi-Fi, contact (vCard, MECARD, BIZCARD), e-mail, SMS, event, location, 2FA, crypto and SEPA payment codes.
+- Edit any field of a saved code right where it is shown (or its raw data and colors); the code is generated again when you save, keeping its structure and the fields the app doesn't show.
+- Import and export the whole library as a `.zip`. QR images made by other apps (PNG, JPG, JPEG, WEBP or SVG) are recognised and added too, including Wi-Fi, contact (vCard, MECARD, BIZCARD), e-mail (mailto, MATMSG, SMTP), SMS, event, location, bookmark (MEBKM), 2FA, crypto and payment (SEPA, Swiss QR-bill) codes.
 
 **Export**
 - Save as `.png` to your gallery or any folder, or share it straight from the app.
@@ -222,10 +227,11 @@ The tests in [`test/`](test) cover the content parsers (Wi-Fi, vCard, MECARD, e-
 | Path | What |
 | ---- | ---- |
 | [`lib/src/qr_content.dart`](lib/src/qr_content.dart) | Builds and parses QR payloads |
+| [`lib/src/qr_edit.dart`](lib/src/qr_edit.dart) | Edits one field of a payload in its own structure; what opening a code launches |
 | [`lib/src/qr_image.dart`](lib/src/qr_image.dart) | Renders, decodes and colours QR images; STL export |
 | [`lib/src/library.dart`](lib/src/library.dart) | The library on disk: create, pin, rename, delete, import, export |
 | [`lib/src/storage.dart`](lib/src/storage.dart) | Data folders and `settings.json` |
-| [`lib/src/ui/`](lib/src/ui) | Screens: library, creator, details, settings, tutorial |
+| [`lib/src/ui/`](lib/src/ui) | Screens: library, scanner, creator, details, settings, tutorial |
 
 It stays fast with large libraries: what each image holds is cached in `library_index.json`, so only new images are decoded, and decoding, rendering and STL export run on background isolates. Codes made by QuickeR also carry their content in a PNG text chunk, so they never need decoding.
 

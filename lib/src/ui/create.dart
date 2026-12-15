@@ -25,6 +25,9 @@ const qrTypes = [
   ('SMS', Icons.message_rounded),
   ('Event', Icons.star_border_rounded),
   ('Contact', Icons.contact_page_rounded),
+  ('2FA', Icons.key_rounded),
+  ('Crypto', Icons.currency_bitcoin_rounded),
+  ('Payment', Icons.account_balance_rounded),
 ];
 
 const wifiProtocols = ['WPA2', 'WPA', 'WEP', 'No password'];
@@ -37,6 +40,9 @@ String qrTypeLabel(String type) => switch (type) {
   'SMS' => tr('SMS'),
   'Event' => tr('Event'),
   'Contact' => tr('Contact'),
+  '2FA' => tr('Two-factor (2FA)'),
+  'Crypto' => tr('Crypto'),
+  'Payment' => tr('Bank payment (SEPA)'),
   _ => tr('Text/URL'),
 };
 
@@ -77,6 +83,18 @@ class CreateForm extends ChangeNotifier {
   final cCity = TextEditingController();
   final cPostal = TextEditingController();
   final cCountry = TextEditingController();
+  final otpIssuer = TextEditingController();
+  final otpAccount = TextEditingController();
+  final otpSecret = TextEditingController();
+  String cryptoScheme = 'bitcoin';
+  final cryptoAddress = TextEditingController();
+  final cryptoAmount = TextEditingController();
+  final cryptoLabel = TextEditingController();
+  final payName = TextEditingController();
+  final payIban = TextEditingController();
+  final payBic = TextEditingController();
+  final payAmount = TextEditingController();
+  final payReference = TextEditingController();
   String errorCorrection = 'M (15%)';
   Color fill = Colors.black;
   Color back = Colors.white;
@@ -108,6 +126,17 @@ class CreateForm extends ChangeNotifier {
     eventTitle,
     eventLocation,
     url,
+    otpIssuer,
+    otpAccount,
+    otpSecret,
+    cryptoAddress,
+    cryptoAmount,
+    cryptoLabel,
+    payName,
+    payIban,
+    payBic,
+    payAmount,
+    payReference,
     ..._contactFields,
   ];
 
@@ -198,6 +227,27 @@ class CreateForm extends ChangeNotifier {
               'END:VEVENT\r\nEND:VCALENDAR';
         }
         return '${head}END:VEVENT\r\nEND:VCALENDAR';
+      case '2FA':
+        return buildOtpauth(
+          issuer: otpIssuer.text,
+          account: otpAccount.text,
+          secret: otpSecret.text,
+        );
+      case 'Crypto':
+        return buildCryptoUri(
+          scheme: cryptoScheme,
+          address: cryptoAddress.text,
+          amount: cryptoAmount.text,
+          label: cryptoLabel.text,
+        );
+      case 'Payment':
+        return buildEpc(
+          name: payName.text,
+          iban: payIban.text,
+          bic: payBic.text,
+          amount: payAmount.text,
+          reference: payReference.text,
+        );
       default:
         return url.text;
     }
@@ -260,6 +310,17 @@ class CreateForm extends ChangeNotifier {
             dates != null &&
             startTime != null &&
             endTime != null;
+      case '2FA':
+        return otpAccount.text.trim().isNotEmpty &&
+            otpSecret.text.trim().isNotEmpty;
+      case 'Crypto':
+        return cryptoAddress.text.trim().isNotEmpty &&
+            (cryptoAmount.text.trim().isEmpty ||
+                double.tryParse(cryptoAmount.text.trim()) != null);
+      case 'Payment':
+        return payName.text.trim().isNotEmpty &&
+            payIban.text.trim().isNotEmpty &&
+            RegExp(r'^(\d+([.,]\d{1,2})?)?$').hasMatch(payAmount.text.trim());
       default:
         return url.text.isNotEmpty;
     }
@@ -866,6 +927,62 @@ class _MainContent extends StatelessWidget {
         _Box(_Field(f.cCity, tr('City (optional)'), f)),
         _Box(_Field(f.cPostal, tr('Postal code (optional)'), f)),
         _Box(_Field(f.cCountry, tr('Country (optional)'), f)),
+      ],
+      '2FA' => [
+        _Label(Icons.key_rounded, tr('Two-factor (2FA)')),
+        InfoBanner(
+          tr(
+            'Authenticator apps add the account when they scan this code. The secret key is the one the website shows when you set up two-factor authentication.',
+          ),
+        ),
+        _Box(_Field(f.otpIssuer, tr('Issuer (optional)'), f)),
+        _Box(_Field(f.otpAccount, tr('Account'), f)),
+        _Box(_Field(f.otpSecret, tr('Secret key'), f)),
+      ],
+      'Crypto' => [
+        _Label(Icons.currency_bitcoin_rounded, tr('Currency')),
+        QDropdown(
+          value: f.cryptoScheme,
+          entries: [
+            for (final e in cryptoSchemes.entries) (e.key, e.value, null),
+          ],
+          onSelected: (v) {
+            f.cryptoScheme = v;
+            f.changed();
+          },
+        ),
+        div,
+        _Label(Icons.account_balance_wallet_rounded, tr('Wallet address')),
+        _Box(_Field(f.cryptoAddress, tr('Wallet address'), f)),
+        _Box(
+          _Field(
+            f.cryptoAmount,
+            tr('Amount (optional)'),
+            f,
+            keyboard: const TextInputType.numberWithOptions(decimal: true),
+          ),
+        ),
+        _Box(_Field(f.cryptoLabel, tr('Recipient (optional)'), f)),
+      ],
+      'Payment' => [
+        _Label(Icons.account_balance_rounded, tr('Bank payment (SEPA)')),
+        InfoBanner(
+          tr(
+            'European banking apps fill in a transfer when they scan this code. Amounts are in euros.',
+          ),
+        ),
+        _Box(_Field(f.payName, tr('Recipient'), f)),
+        _Box(_Field(f.payIban, 'IBAN', f)),
+        _Box(_Field(f.payBic, tr('BIC (optional)'), f)),
+        _Box(
+          _Field(
+            f.payAmount,
+            tr('Amount (optional)'),
+            f,
+            keyboard: const TextInputType.numberWithOptions(decimal: true),
+          ),
+        ),
+        _Box(_Field(f.payReference, tr('Reference (optional)'), f)),
       ],
       _ => [
         _Label(Icons.short_text_rounded, tr('Content')),

@@ -17,10 +17,12 @@ import 'package:path/path.dart' as p;
 import 'package:quicker/src/app_state.dart';
 import 'package:quicker/src/crash_log.dart';
 import 'package:quicker/src/i18n.dart';
+import 'package:quicker/src/library.dart';
 import 'package:quicker/src/qr_image.dart';
 import 'package:quicker/src/storage.dart';
 import 'package:quicker/src/ui/app.dart';
 import 'package:quicker/src/ui/home.dart';
+import 'package:quicker/src/ui/scan.dart';
 
 Future<void> shot(WidgetTester tester, String name) async {
   final dir = Platform.environment['SHOT_DIR'];
@@ -195,6 +197,93 @@ void main() {
     await waitFor(tester, find.byKey(const ValueKey('background-error')));
     expect(background, findsNothing);
     await shot(tester, '7_background_error');
+  });
+
+  testWidgets('toolbar, editing in place and saving a scan', (tester) async {
+    final dir = Directory.systemTemp.createTempSync('quicker_it_edit');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    addTearDown(() => debugScanOverride = null);
+    final paths = AppPaths(dir.path)..ensure();
+    Settings(paths.settingsPath).set('First_run', false);
+    Settings(paths.settingsPath).set('Check_updates', false);
+    Settings(paths.settingsPath).set('Theme_color', '#ff43a047');
+    for (final (name, data) in [
+      ('Cafe wifi', 'WIFI:S:Cafe;T:WPA;P:latte;;'),
+      ('Ada', 'MECARD:N:Lovelace,Ada;TEL:+44 111;EMAIL:ada@example.com;;'),
+    ]) {
+      File('${paths.qrDir}/$name.png').writeAsBytesSync(
+        renderQr(
+          QrRenderRequest(
+            data: data,
+            level: errorCorrectionLevels['M (15%)']!,
+            fill: 0xFF000000,
+            back: 0xFFFFFFFF,
+          ),
+        ).png,
+      );
+    }
+
+    I18n.load(await rootBundle.loadString('assets/translations.json'));
+    final state = AppState(paths, CrashLog(paths.logDir, 'it'));
+    await state.library.load();
+    tester.view.physicalSize = const Size(450, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(QuickerApp(state: state));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('toolbar')), findsOneWidget);
+    await shot(tester, '8_toolbar');
+
+    // Change the Wi-Fi password right in its row.
+    await tester.tap(find.byKey(const ValueKey('tile-Cafe wifi')));
+    await tester.pumpAndSettle();
+    final edit = find.byKey(const ValueKey('edit-password-0'));
+    await tester.ensureVisible(edit);
+    await tester.pumpAndSettle();
+    await tester.tap(edit);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('edit-input')),
+      'cappuccino',
+    );
+    await tester.pumpAndSettle();
+    await shot(tester, '9_editing');
+    await tester.tap(find.byKey(const ValueKey('save-edit')));
+    await waitFor(tester, find.text('QR code updated.'));
+    const wifi = 'WIFI:S:Cafe;T:WPA;P:cappuccino;;';
+    final file = File('${paths.qrDir}/Cafe wifi.png');
+    expect(decodeQrImage(decodeImageOrThrow(file)), wifi);
+    expect(find.text('cappuccino'), findsWidgets);
+    await tester.drag(find.byType(BottomSheet), const Offset(0, 300));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tile-Cafe wifi')));
+    await tester.pumpAndSettle();
+    await waitFor(tester, find.byKey(const ValueKey('details-image')));
+    await tester.pump(const Duration(milliseconds: 500));
+    await shot(tester, '10_edited');
+    Navigator.of(tester.element(find.byType(HomeView))).pop();
+    await tester.pumpAndSettle();
+
+    // Scan (the camera's answer stands in here) and save.
+    debugScanOverride = (_) async =>
+        'MEBKM:TITLE:QuickeR;URL:https\\://github.com/ChoiceZero;;';
+    await tester.tap(find.byKey(const ValueKey('scan-fab')));
+    await tester.pumpAndSettle();
+    await shot(tester, '11_scan_result');
+    await tester.tap(find.byKey(const ValueKey('scan-save')));
+    await waitFor(tester, find.byKey(const ValueKey('tile-QuickeR')));
+    await tester.pumpAndSettle();
+    expect(
+      decodeQrImage(decodeImageOrThrow(File('${paths.qrDir}/QuickeR.png'))),
+      'MEBKM:TITLE:QuickeR;URL:https\\://github.com/ChoiceZero;;',
+    );
+    await shot(tester, '12_scan_saved');
+
+    // Scanning an image decodes it on a real background isolate.
+    expect(
+      await decodeInBackground(file.readAsBytesSync()),
+      'WIFI:S:Cafe;T:WPA;P:cappuccino;;',
+    );
   });
 }
 
