@@ -7,6 +7,8 @@ import 'dart:convert';
 
 import 'i18n.dart';
 
+part 'qr_edit.dart';
+
 // ---------------------------------------------------------------------------
 // Small Python-like string helpers
 // ---------------------------------------------------------------------------
@@ -292,6 +294,10 @@ const cryptoSchemes = {
   'monero': 'Monero',
   'zcash': 'Zcash',
   'solana': 'Solana',
+  'lightning': 'Lightning',
+  'ripple': 'XRP',
+  'cardano': 'Cardano',
+  'tron': 'Tron',
 };
 
 /// Returns [text] without the first matching prefix (any case), or null.
@@ -497,15 +503,63 @@ Map<String, Object> _parseEpc(List<String> raw) {
   };
 }
 
-/// What a QR holds: its kind and its fields.
+/// What a QR holds: its kind, its fields and the structure it was written
+/// in ([format]), which editing keeps.
 class ParsedQr {
-  const ParsedQr(this.kind, this.fields);
+  const ParsedQr(this.kind, this.fields, [this.format = '']);
   final String kind;
   final Map<String, Object> fields;
+
+  /// vcard, mecard, bizcard, wifi, event, mailto, matmsg, smtp, sms, smsuri,
+  /// tel, geo, otpauth, crypto, epc, swiss, mebkm, urlto, link or text.
+  final String format;
 
   String str(String key) => (fields[key] as String?) ?? '';
   List<String> list(String key) => (fields[key] as List<String>?) ?? const [];
 }
+
+/// URI schemes without "//" that open an app (music, chats, calls...).
+const _appSchemes = {
+  'magnet',
+  'spotify',
+  'facetime',
+  'facetime-audio',
+  'skype',
+  'sip',
+  'sips',
+  'callto',
+  'whatsapp',
+  'tg',
+  'market',
+  'itms-apps',
+  'intent',
+  'maps',
+};
+
+/// Swiss QR-bill ("SPC"): the line of each field.
+const _swissLines = {'iban': 3, 'name': 5, 'amount': 18, 'currency': 19};
+
+Map<String, Object> _parseSwiss(List<String> raw) {
+  final lines = [...raw.map((l) => l.trim()), ...List.filled(32, '')];
+  final amount = [lines[18], lines[19]].where((x) => x.isNotEmpty).join(' ');
+  return {
+    'name': lines[5],
+    'iban': lines[3],
+    'bic': '',
+    'amount': amount,
+    'reference': lines[28].isNotEmpty ? lines[28] : lines[29],
+  };
+}
+
+bool _isEpc(List<String> lines) =>
+    lines.length >= 7 &&
+    lines[0].trim() == 'BCD' &&
+    const {'SCT', 'INST'}.contains(lines[3].trim().toUpperCase());
+
+bool _isSwiss(List<String> lines) =>
+    lines.length >= 20 &&
+    lines[0].trim() == 'SPC' &&
+    lines[1].trim().startsWith('02');
 
 /// Works out what a QR holds:
 ///
@@ -518,8 +572,8 @@ class ParsedQr {
 /// geo      lat, lng, place
 /// otp      type, issuer, account, secret (otpauth://)
 /// crypto   currency, address, amount, label, message (bitcoin: and similar)
-/// payment  name, iban, bic, amount, reference (EPC/SEPA "BCD")
-/// link     url
+/// payment  name, iban, bic, amount, reference (EPC/SEPA "BCD", Swiss "SPC")
+/// link     url, title (any URI, MEBKM bookmarks, URLTO:)
 /// text     text
 ParsedQr parseQrContent(String? text) {
   final raw = text ?? '';
@@ -528,12 +582,14 @@ ParsedQr parseQrContent(String? text) {
   final lines = stripped.split(_lineBreak);
   String? rest;
 
-  if (isVcard(stripped)) return ParsedQr('contact', parseVcard(stripped));
+  if (isVcard(stripped)) {
+    return ParsedQr('contact', parseVcard(stripped), 'vcard');
+  }
   if ((rest = _afterPrefix(stripped, ['MECARD:'])) != null) {
-    return ParsedQr('contact', _parseMecard(rest!));
+    return ParsedQr('contact', _parseMecard(rest!), 'mecard');
   }
   if ((rest = _afterPrefix(stripped, ['BIZCARD:'])) != null) {
-    return ParsedQr('contact', _parseBizcard(rest!));
+    return ParsedQr('contact', _parseBizcard(rest!), 'bizcard');
   }
   if ((rest = _afterPrefix(stripped, ['WIFI:'])) != null) {
     final f = _firstWins(_keyValues(rest!));
@@ -544,10 +600,10 @@ ParsedQr parseQrContent(String? text) {
       'security': open ? '' : security,
       'password': open ? '' : (f['P'] ?? ''),
       'hidden': (f['H'] ?? '').trim().toLowerCase() == 'true',
-    });
+    }, 'wifi');
   }
   if (upper.startsWith('BEGIN:VCALENDAR') || upper.startsWith('BEGIN:VEVENT')) {
-    return ParsedQr('event', _parseEvent(stripped));
+    return ParsedQr('event', _parseEvent(stripped), 'event');
   }
   if ((rest = _afterPrefix(stripped, ['mailto:'])) != null) {
     final (to, _, query) = partition(rest!, '?');
@@ -557,7 +613,7 @@ ParsedQr parseQrContent(String? text) {
       'to': decodedTo.isNotEmpty ? decodedTo : (params['to'] ?? ''),
       'subject': params['subject'] ?? '',
       'body': params['body'] ?? '',
-    });
+    }, 'mailto');
   }
   if ((rest = _afterPrefix(stripped, ['MATMSG:'])) != null) {
     final f = _firstWins(_keyValues(rest!));
@@ -565,32 +621,41 @@ ParsedQr parseQrContent(String? text) {
       'to': f['TO'] ?? '',
       'subject': f['SUB'] ?? '',
       'body': f['BODY'] ?? '',
-    });
+    }, 'matmsg');
   }
   if ((rest = _afterPrefix(stripped, ['SMTP:'])) != null) {
     final (to, _, r1) = partition(rest!, ':');
     final (subject, _, body) = partition(r1, ':');
-    return ParsedQr('email', {'to': to, 'subject': subject, 'body': body});
+    return ParsedQr('email', {
+      'to': to,
+      'subject': subject,
+      'body': body,
+    }, 'smtp');
   }
   if ((rest = _afterPrefix(stripped, ['SMSTO:', 'MMSTO:'])) != null) {
     return ParsedQr(
       'sms',
       _parseSms(rest!, plusPrefix: stripped.startsWith('SMSTO')),
+      rest.contains('?') ? 'smsuri' : 'sms',
     );
   }
   if ((rest = _afterPrefix(stripped, ['SMS:', 'MMS:'])) != null) {
-    return ParsedQr('sms', _parseSms(rest!, plusPrefix: false));
+    return ParsedQr(
+      'sms',
+      _parseSms(rest!, plusPrefix: false),
+      rest.contains('?') ? 'smsuri' : 'sms',
+    );
   }
   if ((rest = _afterPrefix(stripped, ['tel:'])) != null) {
     return ParsedQr('phone', {
       'number': unquote(_lstripChars(rest!, '/')).trim(),
-    });
+    }, 'tel');
   }
   if ((rest = _afterPrefix(stripped, ['geo:'])) != null) {
-    return ParsedQr('geo', _parseGeo(rest!));
+    return ParsedQr('geo', _parseGeo(rest!), 'geo');
   }
   if (upper.startsWith('OTPAUTH://')) {
-    return ParsedQr('otp', _parseOtpauth(stripped));
+    return ParsedQr('otp', _parseOtpauth(stripped), 'otpauth');
   }
   final (scheme, sep, after) = partition(stripped, ':');
   if (sep.isNotEmpty &&
@@ -604,21 +669,31 @@ ParsedQr parseQrContent(String? text) {
       'amount': params['amount'] ?? '',
       'label': params['label'] ?? '',
       'message': params['message'] ?? '',
-    });
+    }, 'crypto');
   }
-  if (lines.length >= 7 &&
-      lines[0].trim() == 'BCD' &&
-      const {'SCT', 'INST'}.contains(lines[3].trim().toUpperCase())) {
-    return ParsedQr('payment', _parseEpc(lines));
+  if (_isEpc(lines)) return ParsedQr('payment', _parseEpc(lines), 'epc');
+  if (_isSwiss(lines)) return ParsedQr('payment', _parseSwiss(lines), 'swiss');
+  if ((rest = _afterPrefix(stripped, ['MEBKM:'])) != null) {
+    final f = _firstWins(_keyValues(rest!));
+    return ParsedQr('link', {
+      'url': f['URL'] ?? '',
+      'title': f['TITLE'] ?? '',
+    }, 'mebkm');
+  }
+  if ((rest = _afterPrefix(stripped, ['URLTO:'])) != null) {
+    return ParsedQr('link', {'url': rest!.trim(), 'title': ''}, 'urlto');
   }
   if (RegExp(
         r'^[a-z][a-z0-9+.\-]*://\S+$',
         caseSensitive: false,
       ).hasMatch(stripped) ||
-      RegExp(r'^www\.\S+$', caseSensitive: false).hasMatch(stripped)) {
-    return ParsedQr('link', {'url': stripped});
+      RegExp(r'^www\.\S+$', caseSensitive: false).hasMatch(stripped) ||
+      (sep.isNotEmpty &&
+          _appSchemes.contains(scheme.toLowerCase()) &&
+          !RegExp(r'\s').hasMatch(stripped))) {
+    return ParsedQr('link', {'url': stripped, 'title': ''}, 'link');
   }
-  return ParsedQr('text', {'text': raw});
+  return ParsedQr('text', {'text': raw}, 'text');
 }
 
 /// The name a library row shows for a QR: the most telling field of its
@@ -644,6 +719,7 @@ String displayNameOf(String content) {
     'otp' => join([p.str('issuer'), p.str('account')], ' · '),
     'crypto' => or(p.str('label'), p.str('address')),
     'payment' => or(p.str('name'), p.str('iban')),
+    'link' => or(p.str('title'), p.str('url')),
     _ => '',
   };
   return name.isNotEmpty ? name : content;

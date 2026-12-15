@@ -18,6 +18,24 @@ import 'backgrounds.dart';
 import 'common.dart';
 import 'detail_rows.dart';
 import 'export.dart';
+import 'inline_edit.dart';
+import 'open_qr.dart';
+
+/// The QR image file, read again whenever the code is regenerated (the file
+/// keeps its path, so a plain FileImage would stay cached).
+class _QrFileImage extends FileImage {
+  const _QrFileImage(super.file, this.version);
+  final String version;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _QrFileImage &&
+      other.file.path == file.path &&
+      other.version == version;
+
+  @override
+  int get hashCode => Object.hash(file.path, version);
+}
 
 /// Opens the details in a full-screen sheet (phone layout).
 Future<void> openDetailsSheet(BuildContext context, QrEntry entry) {
@@ -152,6 +170,68 @@ class _DetailsBody extends StatelessWidget {
         );
       }
     }
+  }
+
+  /// Draws the code again with what was edited. Returns why it failed.
+  Future<String?> _regenerate(
+    BuildContext context, {
+    String? content,
+    String? fill,
+    String? back,
+  }) async {
+    final lib = _lib(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await lib.regenerate(entry, content: content, fill: fill, back: back);
+    } catch (e) {
+      return tr('The QR code could not be regenerated: {e}', {'e': e});
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(tr('QR code updated.')), showCloseIcon: true),
+      );
+    return null;
+  }
+
+  Future<String?> _saveField(
+    BuildContext context,
+    DetailRow row,
+    String value,
+  ) async {
+    final String content;
+    try {
+      content = editQrContent(
+        entry.content,
+        row.field,
+        value,
+        index: row.index,
+      );
+    } on QrEditException catch (e) {
+      return e.message;
+    }
+    if (content == entry.content) return null;
+    return _regenerate(context, content: content);
+  }
+
+  Future<String?> _saveRaw(BuildContext context, String value) async {
+    if (value.trim().isEmpty) return tr('This field cannot be empty.');
+    if (value == entry.content) return null;
+    return _regenerate(context, content: value);
+  }
+
+  Future<String?> _saveColor(
+    BuildContext context,
+    String value, {
+    required bool fill,
+  }) async {
+    final argb = parseColor(value);
+    if (argb == null) return tr('Please enter a color like #1e88e5.');
+    final hex = hexOf(argb);
+    if (hex == (fill ? entry.fill : entry.back)) return null;
+    return fill
+        ? _regenerate(context, fill: hex)
+        : _regenerate(context, back: hex);
   }
 
   Future<void> _editName(BuildContext context) async {
@@ -509,6 +589,23 @@ class _DetailsBody extends StatelessWidget {
       radius: leftPill(),
       onPressed: () => _exportOptions(context),
     );
+    final open = canOpenQr(entry.content)
+        ? FilledIcon(
+            key: const ValueKey('open-qr'),
+            icon: Icons.open_in_new_rounded,
+            width: 45,
+            height: 50,
+            iconSize: 24,
+            padding: EdgeInsets.zero,
+            background: cs.primary,
+            foreground: cs.surface,
+            tooltip: tr('Open'),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(13),
+            ),
+            onPressed: () => openQr(context, entry.content),
+          )
+        : null;
     final share = FilledIcon(
       icon: Icons.offline_share,
       width: 45,
@@ -533,6 +630,7 @@ class _DetailsBody extends StatelessWidget {
             onPressed: () => _delete(context),
           ),
           Padding(padding: const EdgeInsets.only(left: 15), child: export),
+          ?open,
           Padding(padding: const EdgeInsets.only(right: 15), child: share),
           FilledIcon(
             key: const ValueKey('pin-qr'),
@@ -545,7 +643,7 @@ class _DetailsBody extends StatelessWidget {
     return Column(
       spacing: 20,
       children: [
-        Wrap(spacing: 3, children: [export, share]),
+        Wrap(spacing: 3, children: [export, ?open, share]),
         Wrap(
           spacing: 5,
           children: [
@@ -570,36 +668,25 @@ class _DetailsBody extends StatelessWidget {
   }
 
   Widget _contentRows(BuildContext context) {
-    final cs = context.cs;
-    Widget tile(
-      DetailRow r,
-      double top,
-      double bottom, {
-      Color? captionColor,
-    }) => Container(
-      constraints: const BoxConstraints(maxWidth: 600),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHigh,
-        borderRadius: vRadius(top, bottom),
-      ),
-      child: Row(
-        spacing: 10,
-        children: [
-          IconBadge(r.icon),
-          Expanded(
-            child: TitleCaption(r.value, r.label, captionColor: captionColor),
-          ),
-          CopyButton(r.value),
-        ],
+    final note = Padding(
+      padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
+      child: Text(
+        tr(
+          'Tap the pencil of a field to change it. The QR code is generated again when you save.',
+        ),
+        style: TextStyle(fontSize: 15, color: Colors.grey.shade500),
       ),
     );
-
     try {
       var rows = qrDetailRows(parseQrContent(entry.content));
       if (rows.isEmpty) {
         rows = [
-          DetailRow(Icons.text_fields_rounded, entry.content, tr('Content')),
+          DetailRow(
+            Icons.text_fields_rounded,
+            entry.content,
+            tr('Content'),
+            editor: RowEditor.none,
+          ),
         ];
       }
       return Padding(
@@ -611,18 +698,18 @@ class _DetailsBody extends StatelessWidget {
               spacing: 3,
               children: [
                 for (var i = 0; i < rows.length; i++)
-                  tile(rows[i], i == 0 ? 30 : 8, i == rows.length - 1 ? 30 : 8),
+                  EditableTile(
+                    key: ValueKey('row-${rows[i].field}-${rows[i].index}'),
+                    row: rows[i],
+                    radius: vRadius(
+                      i == 0 ? 30 : 8,
+                      i == rows.length - 1 ? 30 : 8,
+                    ),
+                    onSave: (v) => _saveField(context, rows[i], v),
+                  ),
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 15, 20, 0),
-              child: Text(
-                tr(
-                  'If the QR was imported from a different source, it may have a different structure and thus diplay an error or incorrect information. If that is not the case, open a bug report issue on the GitHub repository.',
-                ),
-                style: TextStyle(fontSize: 15, color: Colors.grey.shade500),
-              ),
-            ),
+            note,
           ],
         ),
       );
@@ -632,15 +719,17 @@ class _DetailsBody extends StatelessWidget {
         child: Column(
           spacing: 10,
           children: [
-            tile(
-              DetailRow(
+            EditableTile(
+              row: DetailRow(
                 Icons.text_fields_rounded,
                 entry.content,
                 tr('Failed to unpack, raw content shown'),
+                field: 'raw',
+                editor: RowEditor.multiline,
               ),
-              30,
-              30,
+              radius: BorderRadius.circular(30),
               captionColor: Colors.red.shade500,
+              onSave: (v) => _saveRaw(context, v),
             ),
             InfoBanner(
               tr('Error: {exception}', {'exception': ex}),
@@ -782,13 +871,21 @@ class _DetailsBody extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               child: isSvg
                   ? SvgPicture.file(File(entry.path), fit: BoxFit.contain)
-                  : Image.file(
-                      File(entry.path),
+                  : Image(
+                      key: const ValueKey('details-image'),
+                      image: ResizeImage.resizeIfNeeded(
+                        (imageSize * dpr).round().clamp(1, 4096),
+                        null,
+                        _QrFileImage(
+                          File(entry.path),
+                          '${entry.size}:${entry.content.hashCode}:'
+                          '${entry.fill}${entry.back}',
+                        ),
+                      ),
                       width: imageSize,
                       height: imageSize,
                       fit: BoxFit.contain,
                       filterQuality: FilterQuality.medium,
-                      cacheWidth: (imageSize * dpr).round().clamp(1, 4096),
                       frameBuilder: fadeInFrame,
                       errorBuilder: (_, _, _) =>
                           const Icon(Icons.broken_image_rounded),
@@ -880,11 +977,17 @@ class _DetailsBody extends StatelessWidget {
                     const HairLine(
                       margin: EdgeInsets.symmetric(horizontal: 10),
                     ),
-                    _infoBox(
-                      context,
-                      Icons.code_rounded,
-                      tr('Raw data'),
-                      entry.content,
+                    EditableTile(
+                      key: const ValueKey('row-raw'),
+                      row: DetailRow(
+                        Icons.code_rounded,
+                        entry.content,
+                        tr('Raw data'),
+                        field: 'raw',
+                        editor: RowEditor.multiline,
+                      ),
+                      background: cs.surfaceContainerLow,
+                      onSave: (v) => _saveRaw(context, v),
                     ),
                     _infoBox(
                       context,
@@ -903,23 +1006,35 @@ class _DetailsBody extends StatelessWidget {
               title: IconTitle(Icons.color_lens_rounded, tr('Color scheme')),
               children: [
                 const HairLine(margin: EdgeInsets.only(bottom: 5)),
-                for (final (label, value) in [
-                  (
-                    tr('Primary:'),
-                    entry.fill.isNotEmpty ? entry.fill : tr('Unknown'),
-                  ),
-                  (
-                    tr('Background:'),
-                    entry.back.isNotEmpty ? entry.back : tr('Unknown'),
-                  ),
+                for (final (fill, label, value) in [
+                  (true, tr('Primary:'), entry.fill),
+                  (false, tr('Background:'), entry.back),
                 ])
-                  Row(
-                    children: [
-                      Text(label),
-                      const Spacer(),
-                      Text(value),
-                      CopyButton(value, small: true),
-                    ],
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: EditableTile(
+                      key: ValueKey('row-${fill ? 'fill' : 'back'}'),
+                      row: DetailRow(
+                        Icons.circle,
+                        value.isNotEmpty ? value : tr('Unknown'),
+                        label,
+                        field: fill ? 'fill' : 'back',
+                        editValue: value,
+                        hint: '#1e88e5',
+                      ),
+                      background: cs.surfaceContainerLow,
+                      leading: Container(
+                        width: 40,
+                        height: 40,
+                        margin: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Color(parseColor(value) ?? 0x00000000),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: cs.outlineVariant),
+                        ),
+                      ),
+                      onSave: (v) => _saveColor(context, v, fill: fill),
+                    ),
                   ),
               ],
             ),

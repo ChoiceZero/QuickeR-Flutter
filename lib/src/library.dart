@@ -23,6 +23,32 @@ const invalidNameChars =
 bool hasInvalidNameChars(String name) =>
     name.split('').any(invalidNameChars.contains);
 
+/// A tag name for a code saved from a scan: what it is about (a link's
+/// site, a contact's name...) without the characters a file name can't
+/// hold. '' when nothing fits.
+String suggestedTagFor(String content) {
+  var name = displayNameOf(content);
+  try {
+    final q = parseQrContent(content);
+    if (q.kind == 'link' && q.str('title').isEmpty) {
+      final url = q.str('url');
+      final host = Uri.tryParse(
+        url.contains('://') ? url : 'https://$url',
+      )?.host;
+      if (host != null && host.isNotEmpty) {
+        name = host.startsWith('www.') ? host.substring(4) : host;
+      }
+    }
+  } catch (_) {}
+  name = name
+      .split('')
+      .map((c) => invalidNameChars.contains(c) ? ' ' : c)
+      .join()
+      .replaceAll(RegExp(r'\s+'), ' ')
+      .trim();
+  return name.length > 40 ? name.substring(0, 40).trim() : name;
+}
+
 enum RenameProblem { empty, unchanged, invalidCharacters, taken }
 
 class QrEntry {
@@ -37,6 +63,24 @@ class QrEntry {
   }) : displayName = displayNameOf(content),
        kind = _kindOf(content);
 
+  /// Takes what a regenerated image holds.
+  void _replaced(
+    String path,
+    String content,
+    String fill,
+    String back,
+    int size,
+  ) {
+    this
+      ..path = path
+      ..content = content
+      ..fill = fill
+      ..back = back
+      ..size = size
+      ..displayName = displayNameOf(content)
+      ..kind = _kindOf(content);
+  }
+
   static String _kindOf(String content) {
     try {
       return parseQrContent(content).kind;
@@ -48,15 +92,15 @@ class QrEntry {
   /// The tag name, which is also the file name without its extension.
   String id;
   String path;
-  final String content;
-  final String fill;
-  final String back;
+  String content;
+  String fill;
+  String back;
   final DateTime created;
-  final int size;
-  final String displayName;
+  int size;
+  String displayName;
 
   /// What the QR holds (see parseQrContent), for the row icon.
-  final String kind;
+  String kind;
   bool pinned = false;
 
   String get ext => p.extension(path);
@@ -140,6 +184,11 @@ QrFileInfo _safeInspect(Uint8List bytes) {
     return const QrFileInfo('', '#000000', '#ffffff');
   }
 }
+
+/// Renders on a background isolate. Top level, so the closure can't capture
+/// anything unsendable from a caller (a State, a BuildContext...).
+Future<QrRenderResult> renderInBackground(QrRenderRequest req) =>
+    background(() => renderQr(req));
 
 class Library extends ChangeNotifier {
   Library(this.paths, {this.svgRasterizer}) : backgrounds = Backgrounds(paths);
@@ -346,6 +395,69 @@ class Library extends ChangeNotifier {
     _remember(entry);
     notifyListeners();
     return entry;
+  }
+
+  /// Draws [e] again holding [content] (and in [fill] and [back], when
+  /// given) and saves it over the old image. Codes imported as JPEG, WebP or
+  /// SVG become PNG. The creation date stays, so the code keeps its place.
+  Future<void> regenerate(
+    QrEntry e, {
+    String? content,
+    String? fill,
+    String? back,
+  }) async {
+    final data = content ?? e.content;
+    final req = QrRenderRequest(
+      data: data,
+      level: errorCorrectionLevels['M (15%)']!,
+      fill: parseColor(fill ?? e.fill) ?? 0xFF000000,
+      back: parseColor(back ?? e.back) ?? 0xFFFFFFFF,
+    );
+    final result = await renderInBackground(req);
+    final oldPath = e.path;
+    final newPath = p.join(p.dirname(oldPath), '${e.id}.png');
+    final file = File(newPath)..writeAsBytesSync(result.png);
+    try {
+      file.setLastModifiedSync(e.created);
+    } catch (_) {}
+    if (newPath != oldPath) {
+      try {
+        File(oldPath).deleteSync();
+      } catch (_) {}
+    }
+    _cache.remove(_key(oldPath));
+    e._replaced(
+      newPath,
+      data,
+      hexOf(result.fill),
+      hexOf(result.back),
+      file.statSync().size,
+    );
+    _remember(e);
+    notifyListeners();
+  }
+
+  /// Draws a new black on white code holding [content] and adds it, like
+  /// a scanned one.
+  Future<QrEntry> createFromContent({
+    required String tag,
+    required String content,
+  }) async {
+    final result = await renderInBackground(
+      QrRenderRequest(
+        data: content,
+        level: errorCorrectionLevels['M (15%)']!,
+        fill: 0xFF000000,
+        back: 0xFFFFFFFF,
+      ),
+    );
+    return create(
+      tag: tag,
+      png: result.png,
+      content: content,
+      fill: hexOf(result.fill),
+      back: hexOf(result.back),
+    );
   }
 
   /// Moves a QR between qr_codes/ and pinned_qr_codes/.

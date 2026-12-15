@@ -453,7 +453,7 @@ class _TutorialViewState extends State<TutorialView> {
               _heading(tr('Viewing QRs, actions and details')),
               _body(
                 tr(
-                  'To view a QR, its actions and its details, click on its row/entry.\n\nActions:\n- Delete\n- Export\n- Share\n- Pin\n\nThe info is in their respective sections.',
+                  'To view a QR, its actions and its details, click on its row/entry.\n\nActions:\n- Delete\n- Export\n- Open\n- Share\n- Pin\n\nThe info is in their respective sections. Tap the pencil next to a field to edit it: the QR code is generated again when you save.',
                 ),
               ),
               _heading(tr('Exporting')),
@@ -477,7 +477,7 @@ class _TutorialViewState extends State<TutorialView> {
               _heading(tr('Adding an external QR code')),
               _body(
                 tr(
-                  "Steps:\n1. Click on the image icon above the '+'.\n2. Select an image from your device.\nDone! The QR code will be automatically added to the library.",
+                  'Steps:\n1. Click on the image icon in the bar at the bottom.\n2. Select an image from your device.\nDone! The QR code will be automatically added to the library.\n\nScanning:\nClick on the scanner icon in the bar to read a code with the camera (or from an image on computers). You can then open it, edit it or save it to the library.',
                 ),
               ),
             ]),
@@ -517,7 +517,7 @@ class _TutorialViewState extends State<TutorialView> {
             _badge(Icons.check_circle_outline_rounded),
             _title(tr("That's it!")),
             Text(
-              tr("The app doesn't need permissions."),
+              tr('The camera is only asked for when you scan a code.'),
               style: TextStyle(color: Colors.grey.shade400),
             ),
           ],
