@@ -10,11 +10,9 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:path/path.dart' as p;
 
 import '../app_state.dart';
-import '../background.dart';
 import '../i18n.dart';
 import '../library.dart';
 import '../qr_content.dart';
-import '../qr_image.dart';
 import '../storage.dart';
 import 'common.dart';
 import 'detail_rows.dart';
@@ -60,7 +58,7 @@ Future<String?> scanImageFile(BuildContext context) async {
     if (p.extension(path).toLowerCase() == '.svg') {
       bytes = await lib.svgRasterizer?.call(bytes) ?? Uint8List(0);
     }
-    content = await background(() => decodeQrBytes(bytes));
+    content = await decodeInBackground(bytes);
   } catch (_) {}
   if (content.isEmpty && context.mounted) {
     await showError(context, tr('No QR code was found in this image.'));

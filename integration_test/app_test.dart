@@ -17,6 +17,7 @@ import 'package:path/path.dart' as p;
 import 'package:quicker/src/app_state.dart';
 import 'package:quicker/src/crash_log.dart';
 import 'package:quicker/src/i18n.dart';
+import 'package:quicker/src/library.dart';
 import 'package:quicker/src/qr_image.dart';
 import 'package:quicker/src/storage.dart';
 import 'package:quicker/src/ui/app.dart';
@@ -277,6 +278,12 @@ void main() {
       'MEBKM:TITLE:QuickeR;URL:https\\://github.com/ChoiceZero;;',
     );
     await shot(tester, '12_scan_saved');
+
+    // Scanning an image decodes it on a real background isolate.
+    expect(
+      await decodeInBackground(file.readAsBytesSync()),
+      'WIFI:S:Cafe;T:WPA;P:cappuccino;;',
+    );
   });
 }
 

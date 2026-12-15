@@ -190,6 +190,10 @@ QrFileInfo _safeInspect(Uint8List bytes) {
 Future<QrRenderResult> renderInBackground(QrRenderRequest req) =>
     background(() => renderQr(req));
 
+/// Reads the QR in an image's bytes on a background isolate ('' if none).
+Future<String> decodeInBackground(Uint8List bytes) =>
+    background(() => decodeQrBytes(bytes));
+
 class Library extends ChangeNotifier {
   Library(this.paths, {this.svgRasterizer}) : backgrounds = Backgrounds(paths);
 
