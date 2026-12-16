@@ -620,42 +620,51 @@ class _DetailsBody extends StatelessWidget {
       onPressed: () => _share(context),
     );
     if (width > 380) {
-      return Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 3,
-        runSpacing: 3,
-        children: [
-          FilledIcon(
-            key: const ValueKey('delete-qr'),
-            icon: Icons.delete_rounded,
-            tooltip: tr('Delete'),
-            background: cs.errorContainer,
-            foreground: cs.onErrorContainer,
-            onPressed: () => _delete(context),
-          ),
-          Padding(padding: const EdgeInsets.only(left: 15), child: export),
-          ?open,
-          Padding(padding: const EdgeInsets.only(right: 15), child: share),
-          FilledIcon(
-            key: const ValueKey('pin-qr'),
-            icon: pinIcon,
-            background: entry.pinned ? cs.tertiary : cs.tertiaryContainer,
-            foreground: entry.pinned ? cs.onTertiary : cs.onTertiaryContainer,
-            shape: entry.pinned
-                ? RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  )
-                : null,
-            onPressed: () => _lib(context).togglePin(entry),
-          ),
-        ],
+      // Never wrap: a split row strands one button; scale down instead.
+      return FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 3,
+          children: [
+            FilledIcon(
+              key: const ValueKey('delete-qr'),
+              icon: Icons.delete_rounded,
+              tooltip: tr('Delete'),
+              background: cs.errorContainer,
+              foreground: cs.onErrorContainer,
+              onPressed: () => _delete(context),
+            ),
+            Padding(padding: const EdgeInsets.only(left: 15), child: export),
+            ?open,
+            Padding(padding: const EdgeInsets.only(right: 15), child: share),
+            FilledIcon(
+              key: const ValueKey('pin-qr'),
+              icon: pinIcon,
+              background: entry.pinned ? cs.tertiary : cs.tertiaryContainer,
+              foreground: entry.pinned ? cs.onTertiary : cs.onTertiaryContainer,
+              shape: entry.pinned
+                  ? RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    )
+                  : null,
+              onPressed: () => _lib(context).togglePin(entry),
+            ),
+          ],
+        ),
       );
     }
     return Column(
       spacing: 20,
       children: [
-        Wrap(spacing: 3, children: [export, ?open, share]),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 3,
+            children: [export, ?open, share],
+          ),
+        ),
         Wrap(
           spacing: 5,
           children: [

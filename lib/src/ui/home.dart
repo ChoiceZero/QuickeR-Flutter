@@ -635,7 +635,13 @@ class _HomeViewState extends State<HomeView> {
                         left: 0,
                         right: 0,
                         bottom: 12,
-                        child: Center(child: _toolbar()),
+                        // Scale down rather than overflow on very narrow phones.
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _toolbar(),
+                          ),
+                        ),
                       ),
                     ],
                   );

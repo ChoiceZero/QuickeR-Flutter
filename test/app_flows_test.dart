@@ -235,6 +235,21 @@ void main() {
     );
   });
 
+  for (final width in [300.0, 400.0, 420.0]) {
+    testWidgets('sheet actions stay on one row at $width px', (tester) async {
+      final app = await makeApp();
+      app.saveQr('qr_codes', 'Docs', 'https://example.com/docs');
+      await app.start(tester, size: Size(width, 850));
+      await tester.tap(find.byKey(const ValueKey('tile-Docs')));
+      await tester.pumpAndSettle();
+
+      double top(String key) => tester.getTopLeft(find.byKey(ValueKey(key))).dy;
+      expect(top('open-qr'), top('export-options'));
+      if (width > 380) expect(top('pin-qr'), top('delete-qr'));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('pinning a QR moves it to pinned', (tester) async {
     final app = await makeApp();
     app.saveQr('qr_codes', 'Ticket', 'https://example.com/ticket');
