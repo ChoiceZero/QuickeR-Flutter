@@ -235,7 +235,7 @@ void main() {
     );
   });
 
-  for (final width in [340.0, 400.0, 420.0]) {
+  for (final width in [300.0, 400.0, 420.0]) {
     testWidgets('sheet actions stay on one row at $width px', (tester) async {
       final app = await makeApp();
       app.saveQr('qr_codes', 'Docs', 'https://example.com/docs');
