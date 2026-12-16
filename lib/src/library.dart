@@ -14,6 +14,7 @@ import 'backgrounds.dart';
 import 'qr_content.dart';
 import 'qr_image.dart';
 import 'storage.dart';
+import 'tags.dart';
 
 /// Characters a tag name can't hold (it's used as a file name).
 const invalidNameChars =
@@ -195,12 +196,17 @@ Future<String> decodeInBackground(Uint8List bytes) =>
     background(() => decodeQrBytes(bytes));
 
 class Library extends ChangeNotifier {
-  Library(this.paths, {this.svgRasterizer}) : backgrounds = Backgrounds(paths);
+  Library(this.paths, {this.svgRasterizer})
+    : backgrounds = Backgrounds(paths),
+      tags = Tags(paths);
 
   final AppPaths paths;
 
   /// The background picture of each QR's details.
   final Backgrounds backgrounds;
+
+  /// The tags grouping the QRs.
+  final Tags tags;
   SvgRasterizer? svgRasterizer;
 
   List<QrEntry> _entries = [];
@@ -286,6 +292,9 @@ class Library extends ChangeNotifier {
     ];
     _sort();
     backgrounds
+      ..load()
+      ..keepOnly(_entries.map((e) => e.id));
+    tags
       ..load()
       ..keepOnly(_entries.map((e) => e.id));
     loaded = true;
@@ -496,6 +505,7 @@ class Library extends ChangeNotifier {
       ..id = name
       ..path = newPath;
     backgrounds.renamed(oldId, name);
+    tags.renamed(oldId, name);
     _cache.remove(oldKey);
     _remember(e);
     notifyListeners();
@@ -508,6 +518,7 @@ class Library extends ChangeNotifier {
     _cache.remove(_key(e.path));
     _saveCache();
     backgrounds.set(e.id, null);
+    tags.setFor(e.id, const []);
     notifyListeners();
   }
 
@@ -521,6 +532,7 @@ class Library extends ChangeNotifier {
     _cache = {};
     _saveCache();
     backgrounds.keepOnly(const []);
+    tags.keepOnly(const []);
     notifyListeners();
   }
 

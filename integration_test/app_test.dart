@@ -254,7 +254,7 @@ void main() {
     final file = File('${paths.qrDir}/Cafe wifi.png');
     expect(decodeQrImage(decodeImageOrThrow(file)), wifi);
     expect(find.text('cappuccino'), findsWidgets);
-    await tester.drag(find.byType(BottomSheet), const Offset(0, 300));
+    Navigator.of(tester.element(find.byType(HomeView))).pop();
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('tile-Cafe wifi')));
     await tester.pumpAndSettle();
@@ -283,6 +283,105 @@ void main() {
     expect(
       await decodeInBackground(file.readAsBytesSync()),
       'WIFI:S:Cafe;T:WPA;P:cappuccino;;',
+    );
+  });
+
+  testWidgets('tags from the details, the creator and the tags sheet', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('quicker_it_tags');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final paths = AppPaths(dir.path)..ensure();
+    Settings(paths.settingsPath).set('First_run', false);
+    Settings(paths.settingsPath).set('Check_updates', false);
+    Settings(paths.settingsPath).set('Theme_color', '#ff43a047');
+    for (final (name, data) in [
+      ('Office wifi', 'WIFI:S:Office;T:WPA;P:secret;;'),
+      ('Menu', 'https://example.com/menu'),
+    ]) {
+      File('${paths.qrDir}/$name.png').writeAsBytesSync(
+        renderQr(
+          QrRenderRequest(
+            data: data,
+            level: errorCorrectionLevels['M (15%)']!,
+            fill: 0xFF000000,
+            back: 0xFFFFFFFF,
+          ),
+        ).png,
+      );
+    }
+
+    I18n.load(await rootBundle.loadString('assets/translations.json'));
+    final state = AppState(paths, CrashLog(paths.logDir, 'it'));
+    await state.library.load();
+    tester.view.physicalSize = const Size(450, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(QuickerApp(state: state));
+    await tester.pumpAndSettle();
+
+    Future<void> newTag(String name) async {
+      await tester.tap(find.byKey(const ValueKey('new-tag-chip')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const ValueKey('tag-name-input')),
+        name,
+      );
+      await tester.tap(find.byKey(const ValueKey('tag-name-save')));
+      await tester.pumpAndSettle();
+    }
+
+    // Tag a code from its details.
+    await tester.tap(find.byKey(const ValueKey('tile-Office wifi')));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('details-tags')));
+    await tester.pumpAndSettle();
+    await newTag('Work');
+    await newTag('Home');
+    await tester.tap(find.byKey(const ValueKey('tag-chip-Home')));
+    await tester.pumpAndSettle();
+    expect(state.library.tags.of('Office wifi'), {'Work'});
+    await shot(tester, '13_details_tags');
+    Navigator.of(tester.element(find.byType(HomeView))).pop();
+    await tester.pumpAndSettle();
+
+    // The creator offers the same tags.
+    await tester.tap(find.byKey(const ValueKey('create-fab')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tag-chip-Work')));
+    await tester.pumpAndSettle();
+    await shot(tester, '14_create_tags');
+    Navigator.of(tester.element(find.byType(HomeView))).pop();
+    await tester.pumpAndSettle();
+
+    // The tags sheet, a tag's menu and a tag's codes.
+    await tester.tap(find.byKey(const ValueKey('tags-fab')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('tag-Work')), findsOneWidget);
+    await shot(tester, '15_tags_sheet');
+    await tester.tap(find.byKey(const ValueKey('tag-menu-Work')));
+    await tester.pumpAndSettle();
+    await shot(tester, '16_tag_menu');
+    await tester.tap(find.byKey(const ValueKey('tag-rename')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('tag-name-input')),
+      'Office',
+    );
+    await tester.tap(find.byKey(const ValueKey('tag-name-save')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('tag-Office')));
+    await tester.pumpAndSettle();
+    Finder inSheet(String key) => find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byKey(ValueKey(key)),
+    );
+    expect(inSheet('tile-Office wifi'), findsOneWidget);
+    expect(inSheet('tile-Menu'), findsNothing);
+    await shot(tester, '17_tag_codes');
+    expect(
+      File(paths.tagsPath).readAsStringSync(),
+      contains('"Office wifi":["Office"]'),
     );
   });
 }

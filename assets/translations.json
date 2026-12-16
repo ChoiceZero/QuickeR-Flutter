@@ -2625,6 +2625,102 @@
       "de": "Die Kamera wird nur beim Scannen eines Codes angefragt.",
       "pt": "A câmera só é pedida quando você lê um código.",
       "it": "La fotocamera viene richiesta solo quando scansioni un codice."
+    },
+    "Tags": {
+      "es": "Etiquetas",
+      "eu": "Etiketak",
+      "fr": "Étiquettes",
+      "de": "Tags",
+      "pt": "Etiquetas",
+      "it": "Etichette"
+    },
+    "New tag": {
+      "es": "Nueva etiqueta",
+      "eu": "Etiketa berria",
+      "fr": "Nouvelle étiquette",
+      "de": "Neuer Tag",
+      "pt": "Nova etiqueta",
+      "it": "Nuova etichetta"
+    },
+    "Rename tag": {
+      "es": "Renombrar etiqueta",
+      "eu": "Aldatu etiketaren izena",
+      "fr": "Renommer l'étiquette",
+      "de": "Tag umbenennen",
+      "pt": "Renomear etiqueta",
+      "it": "Rinomina etichetta"
+    },
+    "Resize panels": {
+      "es": "Cambiar el tamaño de los paneles",
+      "eu": "Aldatu panelen tamaina",
+      "fr": "Redimensionner les panneaux",
+      "de": "Bereichsgröße ändern",
+      "pt": "Redimensionar painéis",
+      "it": "Ridimensiona i pannelli"
+    },
+    "Tag name": {
+      "es": "Nombre de la etiqueta",
+      "eu": "Etiketaren izena",
+      "fr": "Nom de l'étiquette",
+      "de": "Name des Tags",
+      "pt": "Nome da etiqueta",
+      "it": "Nome dell'etichetta"
+    },
+    "A tag with this name already exists": {
+      "es": "Ya existe una etiqueta con este nombre",
+      "eu": "Badago izen hau duen etiketa bat",
+      "fr": "Une étiquette porte déjà ce nom",
+      "de": "Ein Tag mit diesem Namen existiert bereits",
+      "pt": "Já existe uma etiqueta com este nome",
+      "it": "Esiste già un'etichetta con questo nome"
+    },
+    "Delete tag": {
+      "es": "Eliminar etiqueta",
+      "eu": "Ezabatu etiketa",
+      "fr": "Supprimer l'étiquette",
+      "de": "Tag löschen",
+      "pt": "Excluir etiqueta",
+      "it": "Elimina etichetta"
+    },
+    "Delete the tag \"{tag}\"? Its QR codes are not deleted.": {
+      "es": "¿Eliminar la etiqueta «{tag}»? Sus códigos QR no se eliminan.",
+      "eu": "«{tag}» etiketa ezabatu? Bere QR kodeak ez dira ezabatzen.",
+      "fr": "Supprimer l'étiquette « {tag} » ? Ses codes QR ne sont pas supprimés.",
+      "de": "Den Tag „{tag}“ löschen? Seine QR-Codes werden nicht gelöscht.",
+      "pt": "Excluir a etiqueta \"{tag}\"? Os códigos QR dela não são excluídos.",
+      "it": "Eliminare l'etichetta «{tag}»? I suoi codici QR non vengono eliminati."
+    },
+    "Rename": {
+      "es": "Renombrar",
+      "eu": "Aldatu izena",
+      "fr": "Renommer",
+      "de": "Umbenennen",
+      "pt": "Renomear",
+      "it": "Rinomina"
+    },
+    "No tags yet. Create one to group your QR codes.": {
+      "es": "Aún no hay etiquetas. Crea una para agrupar tus códigos QR.",
+      "eu": "Oraindik ez dago etiketarik. Sortu bat zure QR kodeak taldekatzeko.",
+      "fr": "Pas encore d'étiquettes. Créez-en une pour regrouper vos codes QR.",
+      "de": "Noch keine Tags. Erstelle einen, um deine QR-Codes zu gruppieren.",
+      "pt": "Ainda não há etiquetas. Crie uma para agrupar seus códigos QR.",
+      "it": "Ancora nessuna etichetta. Creane una per raggruppare i tuoi codici QR."
+    },
+    "QR codes: {count}": {
+      "es": "Códigos QR: {count}",
+      "eu": "QR kodeak: {count}",
+      "fr": "Codes QR : {count}",
+      "de": "QR-Codes: {count}",
+      "pt": "Códigos QR: {count}",
+      "it": "Codici QR: {count}"
+    },
+    "No QR codes have this tag yet.": {
+      "es": "Ningún código QR tiene esta etiqueta todavía.",
+      "eu": "Oraindik ez du QR koderik etiketa hau.",
+      "fr": "Aucun code QR n'a encore cette étiquette.",
+      "de": "Noch kein QR-Code hat diesen Tag.",
+      "pt": "Nenhum código QR tem esta etiqueta ainda.",
+      "it": "Nessun codice QR ha ancora questa etichetta."
     }
   }
 }

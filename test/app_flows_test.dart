@@ -43,6 +43,47 @@ void main() {
     expect(app.state.settings.firstRun, isFalse);
   });
 
+  testWidgets('the pull bar resizes the library and the details', (
+    tester,
+  ) async {
+    final app = await makeApp();
+    app.saveQr('qr_codes', 'Shop', 'https://example.com/shop');
+    await app.start(tester);
+    final handle = find.byKey(const ValueKey('split-handle'));
+    double x() => tester.getCenter(handle).dx;
+    double listWidth() =>
+        tester.getSize(find.byKey(const ValueKey('tile-Shop'))).width;
+    final start = x();
+    final startList = listWidth();
+
+    await tester.drag(handle, const Offset(200, 0));
+    await tester.pumpAndSettle();
+    expect(x(), closeTo(start + 200, 1));
+    expect(listWidth(), closeTo(startList + 200, 1));
+
+    // Neither side gets narrower than its minimum.
+    await tester.drag(handle, const Offset(-2000, 0));
+    await tester.pumpAndSettle();
+    final left = x();
+    expect(listWidth(), greaterThanOrEqualTo(360));
+    await tester.drag(handle, const Offset(4000, 0));
+    await tester.pumpAndSettle();
+    expect(1280 - x(), greaterThanOrEqualTo(420));
+    expect(x(), greaterThan(left));
+
+    await tester.tap(handle);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(handle);
+    await tester.pumpAndSettle();
+    expect(x(), closeTo(start, 1));
+  });
+
+  testWidgets('phones have no pull bar', (tester) async {
+    final app = await makeApp();
+    await app.start(tester, size: const Size(430, 900));
+    expect(find.byKey(const ValueKey('split-handle')), findsNothing);
+  });
+
   testWidgets('empty library shows the tip', (tester) async {
     final app = await makeApp();
     await app.start(tester);

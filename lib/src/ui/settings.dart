@@ -78,32 +78,39 @@ class SegmentButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
+    // Connected button group: the selected button morphs into a pill.
     final OutlinedBorder shape = selected
         ? const StadiumBorder()
         : RoundedRectangleBorder(
             borderRadius: index == 0
-                ? leftPill()
+                ? leftPill(50, 8)
                 : index == count - 1
-                ? rightPill()
-                : BorderRadius.circular(10),
+                ? rightPill(50, 8)
+                : BorderRadius.circular(8),
           );
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      height: 40,
+    final fg = selected ? cs.onPrimary : cs.onSurfaceVariant;
+    return SizedBox(
+      height: 44,
       child: ElevatedButton.icon(
         onPressed: onPressed,
-        icon: Icon(icon),
+        icon: Icon(selected ? Icons.check_rounded : icon, size: 18),
         label: Text(
           label,
-          style: const TextStyle(fontFamily: fontLight, fontSize: 14),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
         ),
         style: ElevatedButton.styleFrom(
           elevation: 0,
+          animationDuration: const Duration(milliseconds: 250),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           backgroundColor: selected
-              ? cs.secondaryContainer
-              : (unselectedColor ?? cs.surfaceContainer),
-          foregroundColor: cs.inverseSurface,
-          iconColor: cs.inverseSurface,
+              ? cs.primary
+              : (unselectedColor ?? cs.surfaceContainerHighest),
+          foregroundColor: fg,
+          iconColor: fg,
+          overlayColor: fg,
           shape: shape,
         ),
       ),
@@ -179,7 +186,7 @@ class SettingRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
         child: Material(
-          color: cs.surfaceContainerHigh,
+          color: cs.surfaceContainer,
           borderRadius: r,
           child: InkWell(
             borderRadius: r,
@@ -196,7 +203,7 @@ class SettingRow extends StatelessWidget {
                           ? const SizedBox.shrink()
                           : Icon(
                               Icons.open_in_new_rounded,
-                              color: cs.inverseSurface,
+                              color: cs.onSurface,
                               size: 20,
                             )),
                 ],
@@ -222,14 +229,21 @@ class _Chip extends StatelessWidget {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: cs.tertiaryContainer,
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 5,
+        spacing: 6,
         children: [
-          Icon(icon, color: cs.tertiary, size: 16),
-          Text(text, style: TextStyle(fontSize: 12, color: cs.inverseSurface)),
+          Icon(icon, color: cs.onTertiaryContainer, size: 16),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: cs.onTertiaryContainer,
+            ),
+          ),
         ],
       ),
     );
@@ -245,9 +259,22 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.only(top: top),
     child: Center(
-      child: Text(
-        text,
-        style: TextStyle(fontSize: 18, color: context.cs.primary),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 600),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: SizedBox(
+            width: double.infinity,
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: context.cs.primary,
+              ),
+            ),
+          ),
+        ),
       ),
     ),
   );
@@ -290,7 +317,7 @@ class _CardTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? context.cs.inverseSurface;
+    final c = color ?? context.cs.onSurface;
     return Wrap(
       crossAxisAlignment: WrapCrossAlignment.center,
       spacing: 10,
@@ -298,7 +325,12 @@ class _CardTitle extends StatelessWidget {
         Icon(icon, color: c),
         Text(
           text,
-          style: TextStyle(fontSize: 25, color: c, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 22,
+            color: c,
+            fontFamily: fontBold,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         ?badge,
       ],
@@ -323,11 +355,11 @@ class _LinkButton extends StatelessWidget {
       style: ElevatedButton.styleFrom(
         elevation: 0,
         backgroundColor: cs.primary,
-        foregroundColor: cs.surface,
-        iconColor: cs.surface,
-        overlayColor: cs.onPrimaryContainer,
-        padding: const EdgeInsets.all(10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        foregroundColor: cs.onPrimary,
+        iconColor: cs.onPrimary,
+        overlayColor: cs.onPrimary,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        shape: const StadiumBorder(),
       ),
     );
   }
@@ -560,7 +592,6 @@ class _SettingsViewState extends State<SettingsView> {
     icon: icon,
     height: null,
     padding: padding,
-    radius: BorderRadius.circular(12),
     background: background,
     onPressed: onPressed,
   );
@@ -578,25 +609,16 @@ class _SettingsViewState extends State<SettingsView> {
         // Logo and name
         Column(
           children: [
-            Container(
-              margin: const EdgeInsets.only(bottom: 28),
-              padding: const EdgeInsets.all(5),
-              decoration: BoxDecoration(
-                color: cs.secondaryContainer,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Icon(
-                Icons.qr_code_2_rounded,
-                color: cs.primary,
-                size: 100,
-              ),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 24),
+              child: ShapedIcon(Icons.qr_code_2_rounded, size: 120),
             ),
             Text(
               'QuickeR',
               style: TextStyle(
                 fontSize: 40,
                 fontFamily: fontBold,
-                color: cs.inverseSurface,
+                color: cs.onSurface,
                 fontWeight: FontWeight.bold,
                 height: 1,
               ),
@@ -604,7 +626,7 @@ class _SettingsViewState extends State<SettingsView> {
             const SizedBox(height: 5),
             Text(
               tr('Your QRs, made quicker.'),
-              style: TextStyle(color: Colors.grey.shade400),
+              style: TextStyle(color: cs.onSurfaceVariant),
             ),
           ],
         ),
@@ -622,7 +644,7 @@ class _SettingsViewState extends State<SettingsView> {
         _Heading(tr('Help the project'), top: 32),
         const SizedBox(height: 12),
         Section(
-          radius: BorderRadius.circular(30),
+          radius: BorderRadius.circular(28),
           childrenPadding: EdgeInsets.zero,
           title: SettingTitle(
             CupertinoIcons.heart_fill,
@@ -651,7 +673,7 @@ class _SettingsViewState extends State<SettingsView> {
                           tr('ONE TIME'),
                           style: TextStyle(
                             fontSize: 10,
-                            color: cs.inverseSurface,
+                            color: cs.onSurface,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -661,7 +683,7 @@ class _SettingsViewState extends State<SettingsView> {
                       tr(
                         'If you want to support the project, you can do so by leaving a tip via Buy Me a Coffee or GitHub Sponsors.',
                       ),
-                      style: TextStyle(fontSize: 15, color: cs.inverseSurface),
+                      style: TextStyle(fontSize: 15, color: cs.onSurface),
                     ),
                     Center(
                       child: Wrap(
@@ -690,7 +712,7 @@ class _SettingsViewState extends State<SettingsView> {
                       tr(
                         'Contribute code or report bugs in order to improve the project as a community effort.',
                       ),
-                      style: TextStyle(fontSize: 15, color: cs.inverseSurface),
+                      style: TextStyle(fontSize: 15, color: cs.onSurface),
                     ),
                     Center(
                       child: Wrap(
@@ -721,7 +743,7 @@ class _SettingsViewState extends State<SettingsView> {
                       tr(
                         'Help spread the word about the app and recommend it to others. The more users, the more interest in the project!',
                       ),
-                      style: TextStyle(fontSize: 15, color: cs.inverseSurface),
+                      style: TextStyle(fontSize: 15, color: cs.onSurface),
                     ),
                     _LinkButton(
                       tr('Copy link to clipboard'),
@@ -738,7 +760,7 @@ class _SettingsViewState extends State<SettingsView> {
         _Heading(tr('Customization')),
         const SizedBox(height: 12),
         Section(
-          radius: vRadius(30, 8),
+          radius: vRadius(28, 6),
           childrenPadding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
           title: SettingTitle(
             Icons.wb_sunny_rounded,
@@ -749,7 +771,7 @@ class _SettingsViewState extends State<SettingsView> {
         ),
         const SizedBox(height: 3),
         Section(
-          radius: BorderRadius.circular(8),
+          radius: BorderRadius.circular(6),
           childrenPadding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
           title: SettingTitle(
             Icons.color_lens_rounded,
@@ -760,7 +782,7 @@ class _SettingsViewState extends State<SettingsView> {
         ),
         const SizedBox(height: 3),
         Section(
-          radius: vRadius(8, 30),
+          radius: vRadius(6, 28),
           childrenPadding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
           title: SettingTitle(
             Icons.language_rounded,
@@ -782,7 +804,7 @@ class _SettingsViewState extends State<SettingsView> {
         _Heading(tr('Technical')),
         const SizedBox(height: 12),
         Section(
-          radius: vRadius(30, 8),
+          radius: vRadius(28, 6),
           childrenPadding: EdgeInsets.zero,
           title: SettingTitle(
             Icons.save_as_rounded,
@@ -800,7 +822,7 @@ class _SettingsViewState extends State<SettingsView> {
                     _CardTitle(Icons.file_upload_rounded, tr('Export')),
                     Text(
                       tr('Export your QR code library to a .ZIP file.'),
-                      style: TextStyle(fontSize: 15, color: cs.inverseSurface),
+                      style: TextStyle(fontSize: 15, color: cs.onSurface),
                     ),
                     _smallButton(
                       tr('Export Library'),
@@ -817,7 +839,7 @@ class _SettingsViewState extends State<SettingsView> {
                       tr(
                         'Select a .ZIP file to import. The containing QR codes will be added to your library, not replace the existing ones. If you want to add your own codes, they have to be image files (PNG, JPG, JPEG, WEBP or SVG).',
                       ),
-                      style: TextStyle(fontSize: 15, color: cs.inverseSurface),
+                      style: TextStyle(fontSize: 15, color: cs.onSurface),
                     ),
                     _smallButton(
                       tr('Import Library'),
@@ -827,37 +849,32 @@ class _SettingsViewState extends State<SettingsView> {
                     ),
                   ],
                 ),
-                Divider(
-                  thickness: 0.2,
-                  color: cs.inverseSurface,
-                  height: 20,
-                  indent: 10,
-                  endIndent: 10,
-                ),
+                const SizedBox(height: 4),
                 _Card(
-                  color: Colors.red.shade700,
+                  color: cs.errorContainer,
                   margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
                   children: [
                     _CardTitle(
                       Icons.delete_rounded,
                       tr('Clear data'),
-                      color: Colors.white,
+                      color: cs.onErrorContainer,
                     ),
                     Text(
                       tr(
                         'This will clear every QR code stored. This action is irreversible!',
                       ),
-                      style: const TextStyle(fontSize: 15, color: Colors.white),
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: cs.onErrorContainer,
+                      ),
                     ),
                     PrimaryButton(
                       label: tr('Delete all data'),
-                      icon: Icons.delete_rounded,
+                      icon: Icons.delete_forever_rounded,
                       height: null,
                       padding: const EdgeInsets.all(20),
-                      radius: BorderRadius.circular(50),
-                      background: Colors.red.shade100,
-                      foreground: Colors.black,
-                      overlay: Colors.red.shade200,
+                      background: cs.error,
+                      foreground: cs.onError,
                       onPressed: _clearData,
                     ),
                   ],
@@ -878,7 +895,7 @@ class _SettingsViewState extends State<SettingsView> {
         ),
         const SizedBox(height: 3),
         Section(
-          radius: BorderRadius.circular(8),
+          radius: BorderRadius.circular(6),
           childrenPadding: EdgeInsets.zero,
           title: SettingTitle(
             Icons.bug_report_rounded,
@@ -894,7 +911,7 @@ class _SettingsViewState extends State<SettingsView> {
                   tr(
                     'When QuickeR hits an error, it saves the details to a log file on this device. Attach the latest log when you report a bug.',
                   ),
-                  style: TextStyle(fontSize: 15, color: cs.inverseSurface),
+                  style: TextStyle(fontSize: 15, color: cs.onSurface),
                 ),
                 Wrap(
                   spacing: 10,
@@ -931,7 +948,7 @@ class _SettingsViewState extends State<SettingsView> {
           icon: Icons.school_rounded,
           title: tr('Tutorial'),
           caption: tr('Go through the setup process again'),
-          radius: vRadius(8, 30),
+          radius: vRadius(6, 28),
           onTap: state.startTutorial,
         ),
         const SizedBox(height: 15),
@@ -941,23 +958,16 @@ class _SettingsViewState extends State<SettingsView> {
           icon: Icons.star_rounded,
           title: tr('QuickeR Web'),
           caption: tr('Check out the web app!'),
-          radius: BorderRadius.circular(30),
+          radius: BorderRadius.circular(28),
           onTap: () => openUrl(webAppUrl),
         ),
-        Center(
-          child: Container(
-            width: 580,
-            height: 0.5,
-            margin: const EdgeInsets.symmetric(vertical: 7),
-            color: Colors.grey.shade500,
-          ),
-        ),
+        const SizedBox(height: 16),
         SettingRow(
           icon: Icons.code,
           badge: githubIcon(cs.primary),
           title: tr('Github repository'),
           caption: tr('Source code, bugs and release notes'),
-          radius: vRadius(30, 8),
+          radius: vRadius(28, 6),
           onTap: () => openUrl(repoUrl),
         ),
         const SizedBox(height: 3),
@@ -976,7 +986,7 @@ class _SettingsViewState extends State<SettingsView> {
         ),
         const SizedBox(height: 3),
         Section(
-          radius: vRadius(8, 30),
+          radius: vRadius(6, 28),
           childrenPadding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
           title: SettingTitle(
             Icons.shield_rounded,
@@ -1020,7 +1030,7 @@ class _SettingsViewState extends State<SettingsView> {
                                 name,
                                 style: TextStyle(
                                   fontSize: 15,
-                                  color: Colors.grey.shade400,
+                                  color: cs.onSurfaceVariant,
                                 ),
                               ),
                             ),
@@ -1029,10 +1039,7 @@ class _SettingsViewState extends State<SettingsView> {
                       ),
                       Text(
                         text,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: cs.inverseSurface,
-                        ),
+                        style: TextStyle(fontSize: 15, color: cs.onSurface),
                       ),
                     ],
                   ),
@@ -1045,14 +1052,14 @@ class _SettingsViewState extends State<SettingsView> {
           child: Text(
             tr('Made with ❤️ in the Basque Country, Spain.'),
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 15, color: Colors.grey.shade400),
+            style: TextStyle(fontSize: 15, color: cs.onSurfaceVariant),
           ),
         ),
         const SizedBox(height: 10),
         Center(
           child: Text(
             '© 2026 Unax Martinez Llorente.',
-            style: TextStyle(fontSize: 15, color: Colors.grey.shade400),
+            style: TextStyle(fontSize: 15, color: cs.onSurfaceVariant),
           ),
         ),
         const SizedBox(height: 50),
@@ -1070,7 +1077,7 @@ class _SettingsViewState extends State<SettingsView> {
             right: -10,
             top: -10,
             child: Container(
-              color: cs.surfaceContainer,
+              color: cs.surface,
               height: 70,
               padding: const EdgeInsets.only(top: 10, left: 10),
               child: Row(
@@ -1078,17 +1085,20 @@ class _SettingsViewState extends State<SettingsView> {
                 children: [
                   FilledIcon(
                     key: const ValueKey('settings-back'),
-                    icon: Icons.arrow_back,
-                    background: cs.surfaceContainerHighest,
+                    icon: Icons.arrow_back_rounded,
+                    iconSize: 22,
+                    tooltip: tr('Back'),
+                    background: cs.secondaryContainer,
+                    foreground: cs.onSecondaryContainer,
                     onPressed: widget.onBack,
                   ),
                   Text(
                     tr('Settings'),
                     style: TextStyle(
-                      fontSize: 25,
+                      fontSize: 28,
                       fontFamily: fontBold,
-                      color: cs.inverseSurface,
-                      fontWeight: FontWeight.bold,
+                      color: cs.onSurface,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ],

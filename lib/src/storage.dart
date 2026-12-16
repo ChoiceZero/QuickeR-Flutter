@@ -35,7 +35,8 @@ class AppPaths {
       logDir = p.join(dataDir, 'logs'),
       indexPath = p.join(dataDir, 'library_index.json'),
       resourcesDir = p.join(dataDir, 'resources'),
-      backgroundsPath = p.join(dataDir, 'backgrounds.json');
+      backgroundsPath = p.join(dataDir, 'backgrounds.json'),
+      tagsPath = p.join(dataDir, 'tags.json');
 
   final String dataDir;
   final String qrDir;
@@ -52,6 +53,9 @@ class AppPaths {
 
   /// Which QR uses which picture in [resourcesDir] as its background.
   final String backgroundsPath;
+
+  /// The tags and which QR has which (see Tags).
+  final String tagsPath;
 
   static Future<AppPaths> resolve() async {
     final env = Platform.environment;

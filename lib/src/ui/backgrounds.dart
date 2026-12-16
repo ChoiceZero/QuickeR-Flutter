@@ -228,7 +228,7 @@ class _BackgroundPickerState extends State<_BackgroundPicker> {
               ? tr('No images yet. Add one from your files.')
               : tr('No images match your search.'),
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey.shade500),
+          style: TextStyle(color: context.cs.onSurfaceVariant),
         ),
       );
     }

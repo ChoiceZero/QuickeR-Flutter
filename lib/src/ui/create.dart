@@ -15,6 +15,7 @@ import '../library.dart';
 import '../qr_content.dart';
 import '../qr_image.dart';
 import 'common.dart';
+import 'tags.dart';
 
 const qrTypes = [
   ('Text/URL', Icons.text_fields_rounded),
@@ -51,6 +52,9 @@ String qrTypeLabel(String type) => switch (type) {
 class CreateForm extends ChangeNotifier {
   String type = 'Text/URL';
   final tag = TextEditingController();
+
+  /// The tags the new code gets.
+  Set<String> tags = {};
   final url = TextEditingController();
   final wifiName = TextEditingController();
   final wifiPassword = TextEditingController();
@@ -166,6 +170,11 @@ class CreateForm extends ChangeNotifier {
   }
 
   /// Rebuilds the content and the preview, 100 ms after the last change.
+  void setTags(Set<String> t) {
+    tags = t;
+    notifyListeners();
+  }
+
   void changed() {
     notifyListeners();
     _debounce?.cancel();
@@ -329,6 +338,7 @@ class CreateForm extends ChangeNotifier {
   /// Clears the form after a QR was saved.
   void reset() {
     tag.clear();
+    tags = {};
     for (final c in _typeFields) {
       c.clear();
     }
@@ -407,13 +417,14 @@ class CreateSheet extends StatelessWidget {
     final library = AppScope.read(context).library;
     final result = await form.render();
     if (result == null || !context.mounted) return;
-    library.create(
+    final entry = library.create(
       tag: form.tag.text,
       png: result.png,
       content: form.content,
       fill: hexOf(form.fill.toARGB32()),
       back: hexOf(form.back.toARGB32()),
     );
+    library.tags.setFor(entry.id, form.tags);
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     form.reset();
@@ -432,14 +443,14 @@ class CreateSheet extends StatelessWidget {
       listenable: form,
       builder: (context, _) => SingleChildScrollView(
         child: Column(
-          spacing: 10,
+          spacing: 2,
           children: [
             Container(
-              margin: const EdgeInsets.only(top: 20),
+              margin: const EdgeInsets.only(top: 8, bottom: 12),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: cs.inversePrimary,
-                borderRadius: BorderRadius.circular(30),
+                color: cs.primaryContainer,
+                borderRadius: BorderRadius.circular(44),
               ),
               child: SizedBox(
                 width: 200,
@@ -447,7 +458,7 @@ class CreateSheet extends StatelessWidget {
                 child: form.preview == null
                     ? null
                     : ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(16),
                         child: Image.memory(
                           form.preview!.png,
                           key: const ValueKey('preview'),
@@ -461,41 +472,37 @@ class CreateSheet extends StatelessWidget {
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 3,
+              spacing: 2,
               children: [
                 PrimaryButton(
                   key: const ValueKey('save-qr'),
                   label: tr('Save QR'),
-                  icon: Icons.check,
+                  icon: Icons.check_rounded,
                   radius: leftPill(),
                   onPressed: () => _save(context),
                 ),
                 FilledIcon(
                   icon: Icons.close_rounded,
-                  width: 45,
+                  width: 48,
                   height: 50,
                   iconSize: 24,
                   padding: EdgeInsets.zero,
-                  background: cs.surfaceContainerHighest,
+                  tooltip: tr('Close'),
+                  background: cs.secondaryContainer,
+                  foreground: cs.onSecondaryContainer,
                   shape: RoundedRectangleBorder(borderRadius: rightPill()),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
             ),
-            Divider(
-              color: cs.inverseSurface,
-              thickness: 0.2,
-              indent: 20,
-              endIndent: 20,
-              height: 50,
-            ),
+            const SizedBox(height: 14),
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 20),
               padding: const EdgeInsets.all(5),
               constraints: const BoxConstraints(maxWidth: 610),
               decoration: BoxDecoration(
-                color: cs.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(13),
+                color: cs.surfaceContainerHigh,
+                borderRadius: groupRadius(0, 4, 28, 6),
               ),
               child: Padding(
                 padding: const EdgeInsets.only(left: 10),
@@ -510,11 +517,31 @@ class CreateSheet extends StatelessWidget {
                 ),
               ),
             ),
+            Container(
+              key: const ValueKey('create-tags'),
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.fromLTRB(15, 12, 15, 15),
+              constraints: const BoxConstraints(maxWidth: 610),
+              decoration: BoxDecoration(
+                color: cs.surfaceContainerHigh,
+                borderRadius: groupRadius(1, 4, 28, 6),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [
+                  IconTitle(Icons.label_rounded, tr('Tags')),
+                  TagPicker(selected: form.tags, onChanged: form.setTags),
+                ],
+              ),
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Section(
                 width: null,
                 initiallyExpanded: true,
+                radius: groupRadius(2, 4, 28, 6),
+                background: cs.surfaceContainerHigh,
                 title: IconTitle(
                   Icons.edit_attributes_rounded,
                   tr('Main content'),
@@ -526,6 +553,8 @@ class CreateSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Section(
                 width: null,
+                radius: groupRadius(3, 4, 28, 6),
+                background: cs.surfaceContainerHigh,
                 title: IconTitle(Icons.color_lens_rounded, tr('Customization')),
                 children: [_Customization(form: form)],
               ),
@@ -765,7 +794,7 @@ class _MainContent extends StatelessWidget {
       'WIFI' => [
         _Label(Icons.text_fields_rounded, tr('Network name')),
         _Box(_Field(f.wifiName, tr('Enter network name'), f)),
-        const Divider(color: Colors.grey),
+        Divider(color: context.cs.outlineVariant),
         _Label(Icons.shield, tr('WIFI security protocol')),
         InfoBanner(tr('If your network has no password, select it here!')),
         QDropdown(
@@ -780,7 +809,7 @@ class _MainContent extends StatelessWidget {
           },
         ),
         if (f.wifiProtocol != 'No password') ...[
-          const Divider(color: Colors.grey),
+          Divider(color: context.cs.outlineVariant),
           _Label(Icons.password_rounded, tr('WIFI password')),
           _Box(_Field(f.wifiPassword, tr('Enter network password'), f)),
         ],
@@ -788,7 +817,7 @@ class _MainContent extends StatelessWidget {
       'Email' => [
         _Label(Icons.mail_rounded, tr('Address')),
         _Box(_Field(f.emailAddress, tr('Enter address'), f)),
-        Divider(thickness: 0.5, color: Colors.grey.shade500),
+        Divider(color: context.cs.outlineVariant),
         _Label(
           Icons.text_fields_rounded,
           tr('Advanced options'),
@@ -803,7 +832,7 @@ class _MainContent extends StatelessWidget {
         if (f.emailAdvanced) ...[
           _Label(Icons.subject_rounded, tr('Subject')),
           _Box(_Field(f.emailSubject, tr('Enter subject'), f)),
-          Divider(thickness: 0.2, color: Colors.grey.shade400),
+          Divider(color: context.cs.outlineVariant),
           _Label(Icons.text_fields_rounded, tr('Body')),
           _Box(_Field(f.emailBody, tr('Enter body'), f, multiline: true)),
         ],
@@ -815,7 +844,7 @@ class _MainContent extends StatelessWidget {
       'SMS' => [
         _Label(Icons.sms_rounded, tr('Phone number')),
         _PhoneRow(f.smsPrefix, f.smsNumber, tr('Enter phone number'), f),
-        Divider(thickness: 0.5, color: Colors.grey.shade500),
+        Divider(color: context.cs.outlineVariant),
         _Label(Icons.message_rounded, tr('Message')),
         _Box(_Field(f.smsMessage, tr('Enter message'), f, multiline: true)),
       ],
@@ -1108,7 +1137,7 @@ class _Customization extends StatelessWidget {
                 "As logos take up a big chunk of the QR's area, scanability may be greatly reduced. Thus, error correction is overrided to level H, though no guarantees it will work.",
               ),
               icon: Icons.warning_rounded,
-              background: Colors.red.shade500,
+              background: context.cs.error,
               foreground: Colors.white,
               radius: vRadius(30, 8),
               margin: const EdgeInsets.only(top: 5),
@@ -1147,7 +1176,7 @@ class _Customization extends StatelessWidget {
             ),
           ],
         ),
-        Divider(thickness: 0.2, color: cs.inverseSurface),
+        Divider(thickness: 0.2, color: cs.onSurface),
         _Label(Icons.color_lens_rounded, tr('Color scheme')),
         _colorTile(context, tr('Primary color:'), form.fill, (c) {
           form.fill = c;
