@@ -384,6 +384,95 @@ void main() {
       contains('"Office wifi":["Office"]'),
     );
   });
+
+  testWidgets('present a QR in every look, with colors and a wallpaper', (
+    tester,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('quicker_it_present');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final paths = AppPaths(dir.path)..ensure();
+    Settings(paths.settingsPath).set('First_run', false);
+    Settings(paths.settingsPath).set('Check_updates', false);
+    File('${paths.qrDir}/Wifi at home.png').writeAsBytesSync(
+      renderQr(
+        QrRenderRequest(
+          data: 'WIFI:S:Home;T:WPA2;P:secret;;',
+          level: errorCorrectionLevels['M (15%)']!,
+          fill: 0xFF000000,
+          back: 0xFFFFFFFF,
+        ),
+      ).png,
+    );
+    // A wallpaper: a diagonal gradient in the resources folder.
+    final picture = img.Image(width: 800, height: 500);
+    for (final px in picture) {
+      final t = (px.x + px.y) / (800 + 500);
+      px
+        ..r = (40 + 200 * t).round()
+        ..g = (30 + 60 * (1 - t)).round()
+        ..b = (120 + 100 * (1 - t)).round();
+    }
+    Directory(paths.resourcesDir).createSync(recursive: true);
+    File(
+      '${paths.resourcesDir}/wall.png',
+    ).writeAsBytesSync(img.encodePng(picture));
+
+    I18n.load(await rootBundle.loadString('assets/translations.json'));
+    final state = AppState(paths, CrashLog(paths.logDir, 'it'));
+    await state.library.load();
+    tester.view.physicalSize = const Size(1280, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(QuickerApp(state: state));
+    await tester.pumpAndSettle();
+
+    /// Lets the real engine decode the pictures before a shot.
+    Future<void> settle() async {
+      for (var i = 0; i < 4; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tap(String key) async {
+      final f = find.byKey(ValueKey(key));
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await settle();
+    }
+
+    await tap('tile-Wifi at home');
+    await tap('present-qr');
+    await waitFor(tester, find.byKey(const ValueKey('present-badge')));
+    for (var i = 0; i < 7; i++) {
+      await tap('present-preset-$i');
+      await shot(tester, '18_present_$i');
+    }
+    expect(find.byKey(const ValueKey('present-decor-halftone')), findsNothing);
+
+    // Pop: its own drawing, then a pink accent and a wallpaper over it.
+    await tap('present-preset-5');
+    expect(find.byKey(const ValueKey('present-decor-halftone')), findsOne);
+    await tap('present-customize');
+    await tap('present-accent-12');
+    await tap('present-wallpaper-wall.png');
+    await shot(tester, '19_present_customize');
+    expect(find.byKey(const ValueKey('present-background')), findsOne);
+    expect(find.byKey(const ValueKey('present-decor-halftone')), findsNothing);
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await settle();
+    await shot(tester, '20_present_custom');
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await settle();
+    expect(find.byKey(const ValueKey('present-stage')), findsNothing);
+    final saved = Settings(paths.settingsPath).read()['Presentation'] as Map;
+    expect(saved['look'], 'pop');
+    expect(saved['custom'], {
+      'pop': {'accent': '#ff9c27b0', 'wallpaper': 'wall.png'},
+    });
+  });
 }
 
 img.Image decodeImageOrThrow(File f) {

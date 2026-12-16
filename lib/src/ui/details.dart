@@ -20,6 +20,7 @@ import 'detail_rows.dart';
 import 'export.dart';
 import 'inline_edit.dart';
 import 'open_qr.dart';
+import 'present.dart';
 import 'tags.dart';
 
 /// The QR image file, read again whenever the code is regenerated (the file
@@ -843,6 +844,14 @@ class _DetailsBody extends StatelessWidget {
                     ),
                   ),
                 ),
+                FilledIcon(
+                  key: const ValueKey('present-qr'),
+                  icon: Icons.slideshow_rounded,
+                  iconSize: 20,
+                  tooltip: tr('Present'),
+                  onPressed: () => openPresentation(context, entry),
+                ),
+                const SizedBox(width: 4),
                 FilledIcon(
                   key: const ValueKey('edit-name'),
                   icon: Icons.edit_rounded,
