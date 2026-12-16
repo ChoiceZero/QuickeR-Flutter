@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quicker/src/app_state.dart';
+import 'package:quicker/src/ui/present.dart';
 
 import '../../test/support/harness.dart';
 
@@ -201,5 +202,102 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('tutorial-start')));
     await tester.pumpAndSettle();
     await shot(tester, 'mobile_tutorial_customization');
+  });
+  // Every presentation look. A photo for the picture look can be passed in
+  // QUICKER_SHOT_PHOTO; without one that look shows its plain fallback.
+  testWidgets('presentation', (tester) async {
+    final app = await library(colorToSetting(themeColors[0]), 'Light');
+    final photo = Platform.environment['QUICKER_SHOT_PHOTO'];
+    if (photo != null) {
+      Directory(app.paths.resourcesDir).createSync(recursive: true);
+      File(photo).copySync('${app.paths.resourcesDir}/photo.jpg');
+      File(app.paths.backgroundsPath).writeAsStringSync(
+        '{"Wifi at home":"photo.jpg","Ana Pérez":"photo.jpg"}',
+      );
+    }
+    for (final (size, qr, prefix) in [
+      (desktop, 'Wifi at home', 'desktop'),
+      (mobile, 'Ana Pérez', 'mobile'),
+    ]) {
+      await app.start(tester, size: size);
+      await tester.tap(find.byKey(ValueKey('tile-$qr')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('present-qr')));
+      await tester.pumpAndSettle();
+      final count = presentPresets(const ColorScheme.light()).length;
+      for (var i = 0; i < count; i++) {
+        final swatch = find.byKey(ValueKey('present-preset-$i'));
+        await tester.ensureVisible(swatch);
+        await tester.pumpAndSettle();
+        await tester.tap(swatch);
+        await tester.pumpAndSettle();
+        await shot(tester, '${prefix}_present_$i');
+      }
+      // The first look again: its shot above can beat the image decoding.
+      final first = find.byKey(const ValueKey('present-preset-0'));
+      await tester.ensureVisible(first);
+      await tester.tap(first);
+      await tester.pumpAndSettle();
+      await shot(tester, '${prefix}_present_0');
+      await tester.tap(find.byKey(const ValueKey('present-info')));
+      await tester.pumpAndSettle();
+      await shot(tester, '${prefix}_present_qr_only');
+      await tester.tap(find.byKey(const ValueKey('present-info')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('present-close')));
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('presentation custom', (tester) async {
+    final app = await library(colorToSetting(themeColors[0]), 'Light');
+    final photo = Platform.environment['QUICKER_SHOT_PHOTO'];
+    if (photo != null) {
+      Directory(app.paths.resourcesDir).createSync(recursive: true);
+      File(photo).copySync('${app.paths.resourcesDir}/photo.jpg');
+    }
+    // Desktop twice: in the first pass the big pictures are still decoding
+    // when the shots are taken; the second pass overwrites them.
+    for (final (size, qr, prefix) in [
+      (desktop, 'Wifi at home', 'desktop'),
+      (mobile, 'Ana Pérez', 'mobile'),
+      (desktop, 'Wifi at home', 'desktop'),
+    ]) {
+      await app.start(tester, size: size);
+      await tester.tap(find.byKey(ValueKey('tile-$qr')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('present-qr')));
+      await tester.pumpAndSettle();
+      Future<void> tap(String key) async {
+        final f = find.byKey(ValueKey(key));
+        await tester.ensureVisible(f);
+        await tester.pumpAndSettle();
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+
+      // Midnight with a pink accent, sheet open.
+      await tap('present-preset-4');
+      await tap('present-customize');
+      await tap('present-accent-11');
+      await shot(tester, '${prefix}_present_custom_sheet');
+      // Paper over a wallpaper, with its own text and accent colors.
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pumpAndSettle();
+      await tap('present-preset-3');
+      await tap('present-customize');
+      if (photo != null) await tap('present-wallpaper-photo.jpg');
+      await tap('present-text-0');
+      await tap('present-accent-8');
+      Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+      await tester.pumpAndSettle();
+      await shot(tester, '${prefix}_present_custom_wallpaper');
+      await tap('present-close');
+      // Also the phone's details sheet, which a restart would keep.
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .popUntil((r) => r.isFirst);
+      await tester.pumpAndSettle();
+    }
   });
 }

@@ -2721,6 +2721,158 @@
       "de": "Noch kein QR-Code hat diesen Tag.",
       "pt": "Nenhum código QR tem esta etiqueta ainda.",
       "it": "Nessun codice QR ha ancora questa etichetta."
+    },
+    "Present": {
+      "es": "Presentar",
+      "eu": "Aurkeztu",
+      "fr": "Présenter",
+      "de": "Präsentieren",
+      "pt": "Apresentar",
+      "it": "Presenta"
+    },
+    "Show info": {
+      "es": "Mostrar información",
+      "eu": "Erakutsi informazioa",
+      "fr": "Afficher les infos",
+      "de": "Infos anzeigen",
+      "pt": "Mostrar informações",
+      "it": "Mostra informazioni"
+    },
+    "Hide info": {
+      "es": "Ocultar información",
+      "eu": "Ezkutatu informazioa",
+      "fr": "Masquer les infos",
+      "de": "Infos ausblenden",
+      "pt": "Ocultar informações",
+      "it": "Nascondi informazioni"
+    },
+    "App theme": {
+      "es": "Tema de la app",
+      "eu": "Aplikazioaren gaia",
+      "fr": "Thème de l'app",
+      "de": "App-Design",
+      "pt": "Tema da app",
+      "it": "Tema dell'app"
+    },
+    "Aurora": {
+      "es": "Aurora",
+      "eu": "Aurora",
+      "fr": "Aurore",
+      "de": "Polarlicht",
+      "pt": "Aurora",
+      "it": "Aurora"
+    },
+    "Sunset": {
+      "es": "Atardecer",
+      "eu": "Ilunabarra",
+      "fr": "Coucher de soleil",
+      "de": "Sonnenuntergang",
+      "pt": "Pôr do sol",
+      "it": "Tramonto"
+    },
+    "Paper": {
+      "es": "Papel",
+      "eu": "Papera",
+      "fr": "Papier",
+      "de": "Papier",
+      "pt": "Papel",
+      "it": "Carta"
+    },
+    "Midnight": {
+      "es": "Medianoche",
+      "eu": "Gauerdia",
+      "fr": "Minuit",
+      "de": "Mitternacht",
+      "pt": "Meia-noite",
+      "it": "Mezzanotte"
+    },
+    "Pop": {
+      "es": "Pop",
+      "eu": "Pop",
+      "fr": "Pop",
+      "de": "Pop",
+      "pt": "Pop",
+      "it": "Pop"
+    },
+    "Photo": {
+      "es": "Foto",
+      "eu": "Argazkia",
+      "fr": "Photo",
+      "de": "Foto",
+      "pt": "Foto",
+      "it": "Foto"
+    },
+    "Customize": {
+      "es": "Personalizar",
+      "eu": "Pertsonalizatu",
+      "fr": "Personnaliser",
+      "de": "Anpassen",
+      "pt": "Personalizar",
+      "it": "Personalizza"
+    },
+    "Wallpaper": {
+      "es": "Fondo de pantalla",
+      "eu": "Horma-papera",
+      "fr": "Fond d'écran",
+      "de": "Hintergrundbild",
+      "pt": "Papel de parede",
+      "it": "Sfondo"
+    },
+    "Reset": {
+      "es": "Restablecer",
+      "eu": "Berrezarri",
+      "fr": "Réinitialiser",
+      "de": "Zurücksetzen",
+      "pt": "Repor",
+      "it": "Ripristina"
+    },
+    "Default": {
+      "es": "Predeterminado",
+      "eu": "Lehenetsia",
+      "fr": "Par défaut",
+      "de": "Standard",
+      "pt": "Predefinido",
+      "it": "Predefinito"
+    },
+    "Custom color": {
+      "es": "Color personalizado",
+      "eu": "Kolore pertsonalizatua",
+      "fr": "Couleur personnalisée",
+      "de": "Eigene Farbe",
+      "pt": "Cor personalizada",
+      "it": "Colore personalizzato"
+    },
+    "Background color": {
+      "es": "Color de fondo",
+      "eu": "Atzeko planoaren kolorea",
+      "fr": "Couleur de fond",
+      "de": "Hintergrundfarbe",
+      "pt": "Cor de fundo",
+      "it": "Colore di sfondo"
+    },
+    "Text color": {
+      "es": "Color del texto",
+      "eu": "Testuaren kolorea",
+      "fr": "Couleur du texte",
+      "de": "Textfarbe",
+      "pt": "Cor do texto",
+      "it": "Colore del testo"
+    },
+    "Accent color": {
+      "es": "Color de acento",
+      "eu": "Azentu-kolorea",
+      "fr": "Couleur d'accent",
+      "de": "Akzentfarbe",
+      "pt": "Cor de destaque",
+      "it": "Colore di accento"
+    },
+    "Scan me": {
+      "es": "Escanéame",
+      "eu": "Eskaneatu",
+      "fr": "Scannez-moi",
+      "de": "Scan mich",
+      "pt": "Digitaliza-me",
+      "it": "Scansionami"
     }
   }
 }

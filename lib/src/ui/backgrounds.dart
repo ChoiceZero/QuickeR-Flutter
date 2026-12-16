@@ -123,18 +123,42 @@ class _DetailsBackgroundState extends State<DetailsBackground> {
 
 /// Lets the user pick the background of [qrId]: a picture already in the
 /// resources folder, a new one from the files, or none.
-Future<void> showBackgroundPicker(BuildContext context, String qrId) =>
-    showDialog<void>(
-      context: context,
-      builder: (_) => _BackgroundPicker(
-        qrId: qrId,
-        backgrounds: AppScope.read(context).library.backgrounds,
-      ),
-    );
+Future<void> showBackgroundPicker(BuildContext context, String qrId) {
+  final bg = AppScope.read(context).library.backgrounds;
+  return showResourcePicker(
+    context,
+    current: () => bg.nameOf(qrId),
+    onPick: (name) => bg.set(qrId, name),
+  );
+}
+
+/// Lets the user pick a picture from the resources folder (or add one from
+/// the files), or none. [current] is the resource file name in use.
+Future<void> showResourcePicker(
+  BuildContext context, {
+  required String? Function() current,
+  required ValueChanged<String?> onPick,
+  String? title,
+}) => showDialog<void>(
+  context: context,
+  builder: (_) => _BackgroundPicker(
+    current: current,
+    onPick: onPick,
+    title: title,
+    backgrounds: AppScope.read(context).library.backgrounds,
+  ),
+);
 
 class _BackgroundPicker extends StatefulWidget {
-  const _BackgroundPicker({required this.qrId, required this.backgrounds});
-  final String qrId;
+  const _BackgroundPicker({
+    required this.current,
+    required this.onPick,
+    required this.backgrounds,
+    this.title,
+  });
+  final String? Function() current;
+  final ValueChanged<String?> onPick;
+  final String? title;
   final Backgrounds backgrounds;
 
   @override
@@ -156,7 +180,7 @@ class _BackgroundPickerState extends State<_BackgroundPicker> {
   }
 
   void _use(String? name) {
-    _bg.set(widget.qrId, name);
+    widget.onPick(name);
     Navigator.pop(context);
   }
 
@@ -232,7 +256,7 @@ class _BackgroundPickerState extends State<_BackgroundPicker> {
         ),
       );
     }
-    final current = _bg.nameOf(widget.qrId);
+    final current = widget.current();
     Widget item(File f, Widget child) {
       final name = p.basename(f.path);
       final selected = name == current;
@@ -297,9 +321,9 @@ class _BackgroundPickerState extends State<_BackgroundPicker> {
   @override
   Widget build(BuildContext context) {
     final cs = context.cs;
-    final hasBackground = _bg.nameOf(widget.qrId) != null;
+    final hasBackground = widget.current() != null;
     return AlertDialog(
-      title: Text(tr('Background image')),
+      title: Text(widget.title ?? tr('Background image')),
       content: SizedBox(
         width: 440,
         height: 380,
